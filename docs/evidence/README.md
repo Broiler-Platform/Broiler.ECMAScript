@@ -12,5 +12,6 @@ The files here are the exception: copies, at their old paths, of what this repos
 | `sjl-13-001/classification/` | written by `scripts/frontend/classify_parse_corpus.py` |
 | `sjl-12-001/catalogue/`, `sjl-12-001/after/parse-corpus-c.tsv.gz` | `scripts/frontend/` |
 | `sjl-9-001/locales/` | `scripts/conformance/generate_intl_vectors.py` |
+| `decision-rule.md` of `sjl-8-001`, `sjl-9-001`, `sjl-10-001` and `sjl-17-001` | `scripts/conformance/run_reference_datasets.py` names them and its test asks for them; their links lead to files in Broiler.JS |
 
-Their contents are held by digests. Do not edit them.
+The inputs are held by digests and the rules stand as they were filed. Do not edit them.
