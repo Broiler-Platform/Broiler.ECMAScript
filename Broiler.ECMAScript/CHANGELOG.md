@@ -22,6 +22,27 @@ None.
 
 ### Changed
 
+None.
+
+### Observable changes
+
+None.
+
+### Data
+
+None.
+
+## 0.1.0-preview.15 — published to nuget.org
+
+Published on 2026-12-28 by `Publish shared libraries`, run 52268712450, from `54209a8c`, tagged `ecmascript-v0.1.0-preview.15`.
+It is the first release from this repository.
+
+### Added
+
+None.
+
+### Changed
+
 - The libraries moved from Broiler.JS to their own repository, Broiler.ECMAScript, which the packages' project and source
   links name. No API and no behaviour changes.
 
