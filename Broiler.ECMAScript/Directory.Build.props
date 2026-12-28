@@ -45,10 +45,12 @@
        dispatch resolves preview.14 whether it reads preview.12 or preview.13.)
        (Noted 2026-12-27: Publish shared libraries, run 52142389741, published 0.1.0-preview.14 from 95f792a4 (tag
        ecmascript-v0.1.0-preview.14), with three corrections of the Intl library. The suffix names it, so the engine's packages
-       depend on the shared packages at that version.) -->
+       depend on the shared packages at that version.)
+       (Noted 2026-12-28: Publish shared libraries, run 52268712450, published 0.1.0-preview.15 from 54209a8c (tag
+       ecmascript-v0.1.0-preview.15), the first from this repository. The suffix names it.) -->
   <PropertyGroup>
     <VersionPrefix>0.1.0</VersionPrefix>
-    <VersionSuffix>preview.14</VersionSuffix>
+    <VersionSuffix>preview.15</VersionSuffix>
   </PropertyGroup>
 
   <PropertyGroup>
