@@ -1,0 +1,27 @@
+<Project>
+
+  <!--
+    Chain to the parent Directory.Build.targets when there is one. MSBuild stops at the first file it finds walking up
+    from a project, which for every project here is this one. Broiler.JS has this repository as a submodule, and an
+    aggregate has Broiler.JS as one, whose Directory.Build.targets maps configuration names it invents (Release-VM and so
+    on) onto Debug and Release. Without this import such a name would compile these libraries unoptimised, silently.
+
+    A standalone build is unaffected: GetPathOfFileAbove answers empty, and nothing is imported. The search starts one
+    directory above this file, so it cannot find this file. The path goes through a property because MSBuild's condition
+    parser cannot read a two-argument property function's nested quotes (MSB4092).
+  -->
+  <PropertyGroup>
+    <BroilerECMAScriptParentBuildTargets>$([MSBuild]::GetPathOfFileAbove(`Directory.Build.targets`, `$(MSBuildThisFileDirectory)../`))</BroilerECMAScriptParentBuildTargets>
+  </PropertyGroup>
+
+  <Import Project="$(BroilerECMAScriptParentBuildTargets)" Condition="'$(BroilerECMAScriptParentBuildTargets)' != ''" />
+
+  <!-- VSTest runs the tests, and ends a test host in which no test completes for ten minutes, so a deadlock cannot leave
+       a run hanging. -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <VSTestBlameHang>true</VSTestBlameHang>
+    <VSTestBlameHangTimeout Condition="'$(VSTestBlameHangTimeout)' == ''">10m</VSTestBlameHangTimeout>
+    <VSTestBlameHangDumpType>none</VSTestBlameHangDumpType>
+  </PropertyGroup>
+</Project>
