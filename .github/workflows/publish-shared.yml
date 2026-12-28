@@ -1,9 +1,9 @@
 name: Publish shared libraries
 
 # Publishes the shared JavaScript libraries' packages (Broiler.ECMAScript.*) to nuget.org, their own
-# version stream (decision SJL-D-3): resolved by eng/resolve-preview-version.mjs with
-# PROJECT_SET=shared against nuget.org and this repository's ecmascript-v* tags, never the engine's
-# v* tags. The engine's packages are Publish's, and nothing here packs them.
+# version stream (decision SJL-D-3): resolved by eng/resolve-preview-version.mjs against nuget.org and
+# this repository's ecmascript-v* tags. Until 2026-12-28 the libraries, this workflow and the tags up to
+# ecmascript-v0.1.0-preview.14 were Broiler.JS's; nuget.org's record holds each of those numbers spent.
 #
 # Only X.Y.Z-preview.N is ever resolved, so a probe pre-release (X.Y.Z-probe.N, packed for
 # Broiler.VM's committed feed) can never be pushed from here. No reservation of the Broiler.ECMAScript
@@ -57,7 +57,6 @@ jobs:
       - name: Resolve version
         id: version
         env:
-          PROJECT_SET: shared
           VERSION_SUFFIX: ${{ inputs.version-suffix }}
         run: node eng/resolve-preview-version.mjs
 

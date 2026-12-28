@@ -7,7 +7,7 @@ record holds.
 
 | Component | Home | Owner |
 |---|---|---|
-| `Broiler.ECMAScript.Algorithms`, `.Intl`, `.Frontend`, `.Generation`, and the conformance vectors | This repository, [`Broiler.ECMAScript/`](../README.md) and [`conformance/`](../../conformance/vectors/README.md) | The Broiler.JS maintainer |
+| `Broiler.ECMAScript.Algorithms`, `.Intl`, `.Frontend`, `.Generation`, and the conformance vectors | This repository, [`Broiler.ECMAScript/`](../README.md) and [`conformance/`](../../conformance/vectors/README.md) | This repository's maintainer, who is Broiler.JS's |
 | `Broiler.Unicode.Algorithms`, `.Segmentation`, `.Generation` | Broiler.Unicode | Its maintainer |
 | `Broiler.Regex` | Broiler.RegEx | Its maintainer |
 | Each engine's adapters, embedded data tables and pins | The engine's own repository | That engine's owner |
@@ -20,7 +20,7 @@ One person holds every role today, so nothing here has an independent review (Br
 - **The shared packages have their own version stream**, tagged `ecmascript-v*` and published by the `Publish shared libraries` workflow
   ([publishing](../../docs/publishing.md)). It moves without the engine's version, and the engine's without it.
 - **Every change a script can see** is in the [changelog](../CHANGELOG.md) under "Observable changes". A correction or new data is a minor version, a removal a major one.
-- **Each engine moves its own pin in its own change**, with its own evidence: the vectors, test262 per path for the area, its closures and packages. Neither cites the other's.
+- **Each engine moves its own pin in its own change**, Broiler.JS's being its submodule's commit, with its own evidence: the vectors, test262 per path for the area, its closures and packages. Neither cites the other's.
 - **Both engines name the same `Broiler.Regex` version** and move to another one together.
 
 ## A new version of the data
@@ -44,7 +44,7 @@ and the release that ends it. Behaviour only one engine needs becomes a paramete
 
 ## Security
 
-**A vulnerability is reported privately through GitHub**, in any of the four repositories, as each one's `SECURITY.md` says ([this one's](../../SECURITY.md)). The owner decided so on 2026-12-27.
+**A vulnerability is reported privately through GitHub**, in any of the five repositories, as each one's `SECURITY.md` says ([this one's](../../SECURITY.md)). The owner decided so on 2026-12-27.
 
 1. The report goes to the library's home, whichever repository received it. The fix follows the steps of "A defect" above, in the private advisory until it is published.
 2. A fix to a library both engines ship is released in both together, and the advisory names every affected package.
@@ -54,7 +54,7 @@ The libraries read untrusted text. So work that grows with the input is charged 
 ## A process that hosts both engines
 
 NuGet resolves one version of each shared package for the whole process. Each engine declares the lowest version it accepts, and pins the exact one it was tested with: Broiler.VM by version and hash in its
-allow-list (rule I1), Broiler.JS by version in `Directory.Packages.props`, and the shared libraries it builds itself. When a shared major version or a data version moves, both engines move in releases made together.
+allow-list (rule I1), Broiler.JS by version in `Directory.Packages.props`, and the shared libraries, which it builds itself, by its submodule's commit. When a shared major version or a data version moves, both engines move in releases made together.
 
 ## A new area
 

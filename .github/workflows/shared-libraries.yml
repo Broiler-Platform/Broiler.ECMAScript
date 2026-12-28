@@ -1,6 +1,6 @@
 name: Shared libraries
 
-# The shared JavaScript libraries' own gate (Broiler.ECMAScript/, milestones SJL-2.11 to SJL-2.14),
+# The shared JavaScript libraries' gate (milestones SJL-2.11 to SJL-2.14),
 # run on every change, as convention 12 asks of the Native AOT probe:
 #   - the folder builds under its conventions and its tests pass, the SL rules among them, and on
 #     Linux the time data home's zone table agrees with the host's zic (milestone SJL-8.2);
@@ -66,20 +66,26 @@ jobs:
       - name: Time-zone data for zoneinfo (Windows)
         if: runner.os == 'Windows'
         run: python -m pip install --disable-pip-version-check tzdata==2025.2
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Test preview version selection
+        run: node --test eng/resolve-preview-version.test.mjs
       - name: Build
-        run: dotnet build Broiler.ECMAScript.slnf -c Release --nologo
+        run: dotnet build Broiler.ECMAScript.slnx -c Release --nologo
       # On hosted Windows runners, while other test projects were starting or running, a test host, its
       # data collector or its test process has failed to answer within a fixed wait: the 60 s xUnit's
       # adapter gives the test process to report its assembly information, or the 90 s a host waits for
       # its data collector (the blame-hang collector Directory.Build.targets turns on). Why is not known.
-      # As mitigations whose effect is not shown, as in ci.yml's Test step: on Windows two test projects
+      # As mitigations whose effect is not shown, as in Broiler.JS's ci.yml: on Windows two test projects
       # run at a time (-m:2), not one per processor, so fewer start together; and on both systems a host
       # waits up to 300 s for the collector, which helps only if such a start is slow rather than
       # stalled. (Until 2026-11-25 the step was the same command without either.)
       - name: Test, the SL rules among them
         env:
           VSTEST_CONNECTION_TIMEOUT: '300'
-        run: dotnet test Broiler.ECMAScript.slnf -c Release --no-build --nologo ${{ runner.os == 'Windows' && '-m:2' || '' }}
+        run: dotnet test Broiler.ECMAScript.slnx -c Release --no-build --nologo ${{ runner.os == 'Windows' && '-m:2' || '' }}
       - name: The corpus generator's own tests
         run: python -m unittest discover -s scripts/conformance/tests -v
       # Milestone SJL-8's data-home exit clause 3: the generated zone table against the host's zic -b fat
@@ -208,12 +214,12 @@ jobs:
       # without a baseline, a later one against the last published version.
       - name: Pack the shared stream
         shell: pwsh
-        run: ./eng/pack.ps1 -ProjectSet Shared -Version $env:PACKAGE_VERSION -Output artifacts/shared
+        run: ./eng/pack.ps1 -Version $env:PACKAGE_VERSION -Output artifacts/shared
       - name: Restore the set in an isolated cache, nuget.org for everything else
         shell: pwsh
         run: ./eng/verify-feed.ps1 -Packages artifacts/shared
       - name: Restore and run a pristine consumer from a local feed alone
-        run: python scripts/packaging/test_pristine_consumer.py --set shared ${PACKAGE_VERSION:+--version "$PACKAGE_VERSION"}
+        run: python scripts/packaging/test_pristine_consumer.py ${PACKAGE_VERSION:+--version "$PACKAGE_VERSION"}
       - name: Upload packages
         uses: actions/upload-artifact@v7
         with:

@@ -38,7 +38,7 @@ internal static class SharedTree
 {
     internal const string FolderName = "Broiler.ECMAScript";
 
-    /// <summary>The repository root: the first directory above the test assembly that holds the shared solution filter.</summary>
+    /// <summary>The repository root: the first directory above the test assembly that holds the solution.</summary>
     internal static string Root { get; } = FindRoot();
 
     internal static string Folder => Path.Combine(Root, FolderName);
@@ -93,11 +93,11 @@ internal static class SharedTree
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            if (File.Exists(Path.Combine(directory.FullName, FolderName + ".slnf")))
+            if (File.Exists(Path.Combine(directory.FullName, FolderName + ".slnx")))
                 return directory.FullName;
         }
 
-        throw new DirectoryNotFoundException("no " + FolderName + ".slnf above " + AppContext.BaseDirectory);
+        throw new DirectoryNotFoundException("no " + FolderName + ".slnx above " + AppContext.BaseDirectory);
     }
 
     private static List<SharedProject> ReadProjects()

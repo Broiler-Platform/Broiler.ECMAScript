@@ -22,7 +22,8 @@ None.
 
 ### Changed
 
-None.
+- The libraries moved from Broiler.JS to their own repository, Broiler.ECMAScript, which the packages' project and source
+  links name. No API and no behaviour changes.
 
 ### Observable changes
 

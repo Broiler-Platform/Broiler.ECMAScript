@@ -3,7 +3,7 @@
 **Owner:** the Broiler.JS maintainer. **Reviewer:** none.
 
 These are the population of parts C and D of **bundle `sjl-9-001`'s rule**,
-[`docs/evidence/sjl-9-001/decision-rule.md`](../../../docs/evidence/sjl-9-001/decision-rule.md), committed at
+[`docs/evidence/sjl-9-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-9-001/decision-rule.md), committed at
 milestone SJL-9.1. Part C takes "Broiler.VM's reference datasets of the area, byte for byte as Broiler.VM's commit that
 carries its own bundle sjl-9-001 rule holds them, each with Broiler.VM's retained answer and divergences file:
 src/tests/cldr/{dates, displaynames, durations, lists, locales, numbers, plurals, relativetimes, segments}/ and
@@ -50,12 +50,12 @@ it was copied from, and which three files make each program's dataset.
 runs each program in its own engine and holds every line to the retained answer with the divergences applied
 (`IntlChecks.RetainedMatches`: the checks `intl/i2/...`, `intl/i3/...`, `intl/i4/...`, `temporal/t2/...`,
 `temporal/t4/...` and `temporal/t5/...`). That expected answer is the one part C compares this engine with. Bundle
-`sjl-9-001`'s [`divergence-groups.tsv`](../../../docs/evidence/sjl-9-001/divergence-groups.tsv) classes every group of
+`sjl-9-001`'s [`divergence-groups.tsv`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-9-001/divergence-groups.tsv) classes every group of
 these divergences files, each file named by its blob, which is the one pinned here.
 
 ## The `orderings` copy (bundle `sjl-17-001`)
 
-Part B of **bundle `sjl-17-001`'s rule**, [`docs/evidence/sjl-17-001/decision-rule.md`](../../../docs/evidence/sjl-17-001/decision-rule.md),
+Part B of **bundle `sjl-17-001`'s rule**, [`docs/evidence/sjl-17-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-17-001/decision-rule.md),
 committed at milestone SJL-17.1, takes "Broiler.VM's src/tests/cldr/orderings/ program with its retained answer, and its
 divergences file if that commit holds one ..., byte for byte as Broiler.VM's commit that carries its own bundle
 sjl-17-001 rule holds them, which SJL-17.2 copies into conformance/datasets/intl/ under a new source-commit block of
@@ -72,7 +72,7 @@ answer, and nothing else, so its pin line's divergences field is `-` and the exp
 retained one; Broiler.VM's check `intl/i1/german-and-english-orderings-match-icu` reads it so, and the harness applies
 no divergence. Its lines are not `<what> => <answer>` lines: each is the collator's number, locale and options, then
 the sorted words, and the harness compares it whole. Bundle `sjl-17-001`'s
-[`divergence-groups.tsv`](../../../docs/evidence/sjl-17-001/divergence-groups.tsv) therefore holds no group.
+[`divergence-groups.tsv`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-17-001/divergence-groups.tsv) therefore holds no group.
 
 ## How the copies are held
 

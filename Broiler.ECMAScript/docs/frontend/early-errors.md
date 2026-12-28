@@ -1,7 +1,7 @@
 # The early-error catalogue
 
 [← The shared frontend: design](design.md) · [Conventions](../conventions.md) ·
-[This repository's plan](../../../docs/roadmap/SharedLibraries.md)
+[This repository's plan](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/roadmap/SharedLibraries.md)
 
 **Filed:** 2026-10-19, at milestone SJL-12.3 (task 3.1, the skeleton). **Revised:** 2026-10-20 (task 3.11): the nine
 groups' fill (tasks 3.2 to 3.10) is merged, and the completeness check added seven engine-only rows, EX0025 to EX0031,

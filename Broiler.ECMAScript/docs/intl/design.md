@@ -1,7 +1,7 @@
 # The shared Intl library and its locale data: design
 
 [← Shared libraries](../../README.md) · [Conventions](../conventions.md) ·
-[This repository's plan](../../../docs/roadmap/SharedLibraries.md)
+[This repository's plan](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/roadmap/SharedLibraries.md)
 
 **Library:** `Broiler.ECMAScript.Intl`, which the programme's milestone SJL-9.3 creates, over the locale data whose
 home, `Broiler.ECMAScript/data/intl/`, and generator, in `Broiler.ECMAScript.Generation`, SJL-9.2 creates.
@@ -13,7 +13,7 @@ day, at stage SJL-9.3c, by a dated note on its sub-area (c), and on 2026-11-02, 
 both roles (Broiler.VM's exception EX-30), and nothing here has been read by anyone but its author.
 
 **What this document is.** The Intl library's design document in its home, one of the three places SJL-9.1 files the
-area: Broiler.VM's JSD-0082, this repository's plan ([`SharedLibraries.md`](../../../docs/roadmap/SharedLibraries.md),
+area: Broiler.VM's JSD-0082, this repository's plan ([`SharedLibraries.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/roadmap/SharedLibraries.md),
 "Area verdicts", "Locale data and the Intl algorithms (SJL-9.1)"), and here. It records the provider contract, the
 table format and its versioning, the generator's parameters and the host provider's scope, and decides nothing itself.
 
@@ -615,7 +615,7 @@ the composite's secondary provider. **It is never a second implementation of the
 - **It never throws for want of host data.** Under `InvariantGlobalization`, which Native AOT applications commonly set,
   `CultureInfo.GetCultureInfo` throws for a named culture, so the provider checks availability first and reports the
   locale unavailable, and negotiation falls back as for any locale the data lacks. Part D of bundle `sjl-9-001`'s rule
-  ([`decision-rule.md`](../../../docs/evidence/sjl-9-001/decision-rule.md)) runs the reference datasets and
+  ([`decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-9-001/decision-rule.md)) runs the reference datasets and
   `default-locale-is-supported.js` under invariant globalization.
 - **It is not the default-locale or available-locale provider**, which section 2 describes and decision D7 keeps.
 - **Broiler.VM registers none.**
@@ -645,16 +645,16 @@ available locales, which are section 2's.
   `conformance/vectors/sources/ecma402.pin`. Where a test262 file both engines pass asks for an answer the text does
   not give (rows S7 and T8), the file is the arbiter, and the library keeps both engines' answer (decision D33).
 - **The vectors** (decision D17, as revised), `conformance/vectors/intl/`, one file per sub-area, from ICU through the
-  Node.js release bundle `sjl-9-001`'s [`reference.txt`](../../../docs/evidence/sjl-9-001/reference.txt) names, each
+  Node.js release bundle `sjl-9-001`'s [`reference.txt`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-9-001/reference.txt) names, each
   divergence argued against a clause of the text.
 - **The reference datasets** (decision D16), Broiler.VM's, copied into `conformance/datasets/intl/` at SJL-9.2 with
   their divergences, and classed by bundle `sjl-9-001`'s
-  [`divergence-groups.tsv`](../../../docs/evidence/sjl-9-001/divergence-groups.tsv).
+  [`divergence-groups.tsv`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-9-001/divergence-groups.tsv).
 - **The differential check** (decision D22): Broiler.VM's code at its rule commit, beside the library, test-only and
   JIT only, over every Intl vector, every dataset input as a library call, and seeded random tags, numbers, dates and
   durations. It gates each library stage.
 - **The rules**, each committed before any change it judges: this repository's
-  [`docs/evidence/sjl-9-001/decision-rule.md`](../../../docs/evidence/sjl-9-001/decision-rule.md), and Broiler.VM's
+  [`docs/evidence/sjl-9-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-9-001/decision-rule.md), and Broiler.VM's
   `docs/evidence/sjl-9-001/decision-rule-area.md`.
 
 ## 8. What this document does not decide

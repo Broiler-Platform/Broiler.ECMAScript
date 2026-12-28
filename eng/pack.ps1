@@ -1,13 +1,8 @@
-# Pack one version stream's shipping projects (decision SJL-D-3: two streams in one repository).
-#   -ProjectSet Engine  every project of the solution outside Broiler.ECMAScript/: the engine's packages,
-#                       at one X.Y.Z-preview.N version, tagged v*.
-#   -ProjectSet Shared  the projects of Broiler.ECMAScript.slnf: the shared libraries' packages, at their own
-#                       version, tagged ecmascript-v*. X.Y.Z-probe.N is accepted here too, for a probe
-#                       pre-release that is packed for a committed feed and never published (milestone SJL-2.13).
+# Pack the solution's shipping projects, at one X.Y.Z-preview.N version, tagged ecmascript-v*. X.Y.Z-probe.N is
+# accepted too, for a probe pre-release that is packed for a committed feed and never published (milestone SJL-2.13).
 [CmdletBinding()]
 param(
     [ValidateSet('Debug', 'Release')][string] $Configuration = 'Release',
-    [ValidateSet('Engine', 'Shared')][string] $ProjectSet = 'Engine',
     [string] $Version,
     [string] $Output = 'artifacts'
 )
@@ -18,25 +13,11 @@ try {
     $solution = @(Get-ChildItem -File -Filter *.slnx)
     if ($solution.Count -ne 1) { throw 'Expected exactly one solution.' }
     [xml] $xml = Get-Content -Raw $solution[0].FullName
-    $sharedFolder = 'Broiler.ECMAScript/'
-    if ($ProjectSet -eq 'Shared') {
-        $filter = Get-Content -Raw 'Broiler.ECMAScript.slnf' | ConvertFrom-Json
-        $paths = @($filter.solution.projects)
-        foreach ($path in $paths) {
-            if (!$path.StartsWith($sharedFolder)) { throw "The shared filter names $path, outside $sharedFolder." }
-        }
-    } else {
-        $paths = @($xml.SelectNodes('//Project[@Path]') | ForEach-Object { $_.Path } | Where-Object { !$_.Replace('\', '/').StartsWith($sharedFolder) })
-    }
+    $paths = @($xml.SelectNodes('//Project[@Path]') | ForEach-Object { $_.Path })
     $properties = @("-p:Configuration=$Configuration")
     if ($Version) {
-        $pattern = if ($ProjectSet -eq 'Shared') { '^\d+\.\d+\.\d+-(preview|probe)\.[1-9]\d*$' } else { '^\d+\.\d+\.\d+-preview\.[1-9]\d*$' }
-        if ($Version -notmatch $pattern) { throw "Expected X.Y.Z-preview.N$(if ($ProjectSet -eq 'Shared') { ' or X.Y.Z-probe.N' })." }
-        if ($ProjectSet -eq 'Engine') {
-            $properties += "-p:BroilerEnginePackageVersion=$Version"
-        } else {
-            $properties += "-p:Version=$Version", "-p:PackageVersion=$Version"
-        }
+        if ($Version -notmatch '^\d+\.\d+\.\d+-(preview|probe)\.[1-9]\d*$') { throw 'Expected X.Y.Z-preview.N or X.Y.Z-probe.N.' }
+        $properties += "-p:Version=$Version", "-p:PackageVersion=$Version"
     }
     $packages = @(
         foreach ($path in $paths) {
@@ -65,13 +46,6 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $expected = @{}
     foreach ($package in $packages) { $expected[$package.Metadata.PackageId] = $package.Metadata.PackageVersion }
-    # Referenced shared libraries are not part of the engine upload. Check their
-    # own version so an engine override cannot silently rename that dependency.
-    if ($ProjectSet -eq 'Engine') {
-        $sharedVersion = & dotnet msbuild 'Broiler.ECMAScript/Broiler.ECMAScript.Algorithms/Broiler.ECMAScript.Algorithms.csproj' -nologo @properties '-getProperty:PackageVersion'
-        if ($LASTEXITCODE -ne 0) { throw 'Cannot evaluate the shared dependency version.' }
-        $expected['Broiler.ECMAScript.Algorithms'] = ($sharedVersion -join "`n").Trim()
-    }
     $archives = @(Get-ChildItem -LiteralPath $outputPath -Filter *.nupkg)
     if ($archives.Count -ne $packages.Count) { throw "Expected $($packages.Count) packages; found $($archives.Count)." }
     foreach ($package in $packages) {
@@ -104,5 +78,5 @@ try {
             }
         } finally { $zip.Dispose() }
     }
-    Write-Host "Verified $($packages.Count) $ProjectSet packages at $($packages[0].Metadata.PackageVersion)."
+    Write-Host "Verified $($packages.Count) packages at $($packages[0].Metadata.PackageVersion)."
 } finally { Pop-Location }

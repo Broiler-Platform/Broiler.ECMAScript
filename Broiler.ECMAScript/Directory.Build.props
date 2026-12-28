@@ -1,13 +1,13 @@
 <Project>
   <!--
-    THE SHARED LIBRARIES' BUILD, AND WHY IT DOES NOT INHERIT THE ENGINE'S.
+    THE SHARED LIBRARIES' BUILD.
 
     The projects below this folder are the shared JavaScript libraries of the programme
     Broiler.VM/docs/javascript-shared-libraries/ describes (milestone SJL-2.10): libraries both
-    engines consume, which reference neither. This file is the nearest Directory.Build.props for
-    them, so MSBuild never reads the repository root's, and that is deliberate. The root's file
-    suppresses some twenty warnings for the engine's sake and adds the engine's compiler toolset to
-    every project; the conventions of these libraries suppress nothing.
+    engines consume, which reference neither. This file is the only Directory.Build.props they read.
+    It suppresses no warning: these libraries' conventions suppress nothing. (Until 2026-12-28 this
+    folder was Broiler.JS's, whose root props suppress some twenty warnings for the engine's sake.
+    That repository now has this one as a submodule, and these projects still read this file alone.)
 
     What it does take from the root is the canonical packaging metadata (authors, licence, icon,
     README, symbols, deterministic builds and Source Link), imported first so that everything after
@@ -20,8 +20,8 @@
   -->
   <Import Project="$(MSBuildThisFileDirectory)..\eng\Broiler.Packaging.props" />
 
-  <!-- The shared packages' own version stream (decision SJL-D-3), apart from the engine's lockstep
-       version in the packaging file: eng/pack.ps1 -ProjectSet Shared packs it, and
+  <!-- The shared packages' own version stream (decision SJL-D-3), apart from the lockstep
+       version in the packaging file: eng/pack.ps1 packs it, and
        eng/resolve-preview-version.mjs resolves it against the ecmascript-v* tags. The suffix names the stream's last
        published version, preview.12 (tag ecmascript-v0.1.0-preview.12, whose Broiler.ECMAScript/ equals this tree's but for
        this file's suffix and comment),
@@ -60,7 +60,7 @@
     <NoWarn></NoWarn>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <Deterministic>true</Deterministic>
-    <PackageProjectUrl>https://github.com/Broiler-Platform/Broiler.JS</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/Broiler-Platform/Broiler.ECMAScript</PackageProjectUrl>
     <PackageTags>broiler;ecmascript;javascript;shared</PackageTags>
   </PropertyGroup>
 
@@ -72,9 +72,8 @@
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
 
-  <!-- A shared package's README is this folder's, not the engine's: the packaging file packs the
-       repository root's README.md, which describes Broiler.JS. The notices stay the root's, whose
-       shared-libraries section covers these packages. -->
+  <!-- A shared package's README is this folder's: the packaging file packs the repository root's
+       README.md, which describes the repository. The notices are the root's. -->
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Remove="$(MSBuildThisFileDirectory)..\eng\..\README.md" />
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />

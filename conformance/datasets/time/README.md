@@ -4,13 +4,13 @@
 
 These are the populations of part C of two bundles' rules.
 - **Bundle `sjl-8-001`'s rule**,
-  [`docs/evidence/sjl-8-001/decision-rule.md`](../../../docs/evidence/sjl-8-001/decision-rule.md), committed at
+  [`docs/evidence/sjl-8-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-8-001/decision-rule.md), committed at
   milestone SJL-8.1 in `15a1bd8f`: "Broiler.VM's `src/tests/cldr/timezones/timezones.js` and
   `src/tests/temporal/temporal.js`, byte for byte as Broiler.VM's commit 9508bd5 holds them, with Broiler.VM's
   retained answer and divergences file for each; SJL-8.4 copies them into this repository with their digests,
   and a copy whose digest differs is not the population". Milestone SJL-8.4 copied them on 2026-10-17.
 - **Bundle `sjl-10-001`'s rule**,
-  [`docs/evidence/sjl-10-001/decision-rule.md`](../../../docs/evidence/sjl-10-001/decision-rule.md), committed
+  [`docs/evidence/sjl-10-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-10-001/decision-rule.md), committed
   at milestone SJL-10.1 in `1d27064d`: "Broiler.VM's src/tests/temporal/temporal.js and
   src/tests/temporal/calendars/temporal-calendars.js, byte for byte as Broiler.VM's commit 14072b0 holds them,
   each with Broiler.VM's retained polyfill answer and divergences file". The first is SJL-8.4's copy, "copied

@@ -1,7 +1,7 @@
 # The shared frontend: design
 
 [← Shared libraries](../../README.md) · [Conventions](../conventions.md) ·
-[This repository's plan](../../../docs/roadmap/SharedLibraries.md)
+[This repository's plan](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/roadmap/SharedLibraries.md)
 
 **Library:** `Broiler.ECMAScript.Frontend`, which the programme's milestone SJL-13 creates. **Status:** design.
 **Filed:** 2026-10-19, at milestone SJL-12 (work package SJL-12.1), before any of the library's code exists.
@@ -13,7 +13,7 @@ exception EX-30), and nothing here has been read by anyone but its author.
 
 **What this document is.** The frontend's design document in its home, one of the three places SJL-12.1 files the
 contract: Broiler.VM's JSD-0080, this repository's plan
-([`SharedLibraries.md`](../../../docs/roadmap/SharedLibraries.md), "The frontend contract (SJL-12)"), and here. It
+([`SharedLibraries.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/roadmap/SharedLibraries.md), "The frontend contract (SJL-12)"), and here. It
 records the contract and the decisions behind it, and decides nothing itself.
 
 **What wins.** The programme's area designs, `Broiler.VM/docs/javascript-shared-libraries/areas/frontend.md` and
@@ -113,9 +113,9 @@ Decision SJL-D-12, taken on 2026-10-11 and recorded at SJL-12.2: **(a) a new imm
 wide design**, because it already meets the properties above and its side tables suit both lowerings; and **(i)**
 Broiler.JS's public `Ast` and `Parser` packages become adapter packages that build the old tree from the new one,
 marked obsolete and removed in a later major version. Their disposition is SJL-14.4's, in this repository's
-[`docs/public-api.md`](../../../docs/public-api.md). Broiler.JS's feature coverage (`accessor`, decorator parsing)
+[`docs/public-api.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/public-api.md). Broiler.JS's feature coverage (`accessor`, decorator parsing)
 and its cooked template tokens inform the new tree. *(Noted 2026-11-03, at SJL-14.1: the disposition is decided, type by type and member
-by member, in bundle `sjl-14-001`'s [`dispositions.md`](../../../docs/evidence/sjl-14-001/dispositions.md) by
+by member, in bundle `sjl-14-001`'s [`dispositions.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-14-001/dispositions.md) by
 decision D50 of 2026-11-03 (`docs/roadmap/SharedLibraries.md`, "Broiler.JS on the shared syntax library (SJL-14)"):
 `Parser` a facade over the bridge, `Ast`'s tree types obsolete, both with removal version `1.0.0`, and the non-tree
 types moved to `Broiler.JavaScript.Expressions` with forwarders. SJL-14.4 applies it, and records it in
@@ -287,14 +287,14 @@ them onto it:
   test262 input referenced by path and digest, every other input stored. Broiler.VM holds a byte-identical copy at
   `src/tests/corpus/parse-1/`. Both engines' baselines over it are retained in their bundles.
 - **The rules**, each committed before any change it judges: this repository's
-  [`docs/evidence/sjl-12-001/decision-rule.md`](../../../docs/evidence/sjl-12-001/decision-rule.md), and Broiler.VM's
+  [`docs/evidence/sjl-12-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-12-001/decision-rule.md), and Broiler.VM's
   `docs/evidence/sjl-12-001/decision-rule-area.md`.
 - **SJL-13's** *(added 2026-10-26, at SJL-13.1)*: the stage table [`stages.tsv`](stages.tsv) beside the catalogue,
   which assigns every catalogue row to the syntax half (`syntax`), a switch of the request the library applies
   (`request`), the engine that keeps it (`engine`) or SJL-15's model (`semantics`); the classification of the parse
   corpus at the syntax half,
   [`docs/evidence/sjl-13-001/classification/`](../../../docs/evidence/sjl-13-001/classification/README.md); the home's
-  rule, [`docs/evidence/sjl-13-001/decision-rule.md`](../../../docs/evidence/sjl-13-001/decision-rule.md), which judges
+  rule, [`docs/evidence/sjl-13-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-13-001/decision-rule.md), which judges
   the library at its library commit; and Broiler.VM's rules for its two steps, `docs/evidence/sjl-13-001/` and
   `sjl-13-002/` there.
 

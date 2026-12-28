@@ -1,0 +1,17 @@
+*.cache
+*.pyc
+*.dll
+*.exe
+*.pdb
+**/__pycache__/
+
+**/bin/
+**/obj/
+**/Properties/launchSettings.json
+**/TestResults/
+/artifacts/
+/.vs
+
+# What shared-libraries.yml's Native AOT job writes, when its commands are run by hand
+/probe-*.log
+/probe-*.tsv

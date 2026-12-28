@@ -13,7 +13,7 @@ that the vector is right**; only its provenance is.
 Created 2026-10-12 at milestone SJL-1 of the programme. The milestone, the area design and the
 decision rules live in the Broiler.VM repository: `Broiler.VM/docs/javascript-shared-libraries/milestones/sjl-1-shared-conformance-vectors.md`
 and `Broiler.VM/docs/javascript-shared-libraries/areas/conformance-vectors.md`; this repository's
-rule for its own engine is [`docs/evidence/sjl-1-001/decision-rule.md`](../../docs/evidence/sjl-1-001/decision-rule.md).
+rule for its own engine is [`docs/evidence/sjl-1-001/decision-rule.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/evidence/sjl-1-001/decision-rule.md).
 
 ## Layout
 

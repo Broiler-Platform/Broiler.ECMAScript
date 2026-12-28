@@ -1,13 +1,13 @@
 # Broiler.ECMAScript — the shared JavaScript libraries
 
 Libraries that implement parts of the ECMAScript specification **once**, for both Broiler
-JavaScript engines: Broiler.JS, the reference engine in this repository, and Broiler.VM's
+JavaScript engines: Broiler.JS, the reference engine, and Broiler.VM's
 JavaScript profile. They name neither engine and reference neither. Each engine calls them through
 an adapter of its own, and each keeps its own values, objects, execution and resource policy.
 
 The programme that creates them is owned in the Broiler.VM repository, under
-`Broiler.VM/docs/javascript-shared-libraries/`. This repository's half of it is
-[`docs/roadmap/SharedLibraries.md`](../docs/roadmap/SharedLibraries.md).
+`Broiler.VM/docs/javascript-shared-libraries/`. Broiler.JS's half of it is
+[`docs/roadmap/SharedLibraries.md`](https://github.com/Broiler-Platform/Broiler.JS/blob/main/docs/roadmap/SharedLibraries.md).
 
 ## Packages
 
@@ -99,8 +99,8 @@ implements. The rules that decide them, SL1 to SL10, run in
 ## Building
 
 ```bash
-dotnet build Broiler.ECMAScript.slnf -c Release
-dotnet test Broiler.ECMAScript.slnf -c Release
+dotnet build Broiler.ECMAScript.slnx -c Release
+dotnet test Broiler.ECMAScript.slnx -c Release
 # The Native AOT probe, with Broiler.VM's root settings, over the whole corpus:
 dotnet publish Broiler.ECMAScript/Broiler.ECMAScript.Probe -c Release -r linux-x64
 # The time data home's zone table against the host's zic (where zic is installed):
@@ -110,14 +110,14 @@ python3 -I Broiler.ECMAScript/data/time/tzdb/check-zic.py
 ## Versions
 
 The shared packages have their own version stream, tag prefix (`ecmascript-v`) and changelog
-([`CHANGELOG.md`](CHANGELOG.md)), apart from the engine's (decision SJL-D-3). See
+([`CHANGELOG.md`](CHANGELOG.md)), apart from the engines' (decision SJL-D-3). See
 [`docs/publishing.md`](../docs/publishing.md).
 
 ## Consumers
 
 | Engine | Consumes | Since |
 |---|---|---|
-| Broiler.JS | `Broiler.ECMAScript.Algorithms`, by project reference, from its parser, runtime, built-ins and storage | milestone SJL-3.5 |
+| Broiler.JS | `Broiler.ECMAScript.Algorithms`, by project reference into its submodule of this repository, from its parser, runtime, built-ins and storage | milestone SJL-3.5 |
 | Broiler.VM | `Broiler.ECMAScript.Algorithms` `0.1.0-preview.3`, through its committed feed, from its profile and its compiler | milestone SJL-3.4 |
 
 *(Corrected 2026-10-13, at milestone SJL-4.3, for the SJL-3 cut-overs. The rows read "| Broiler.JS |
