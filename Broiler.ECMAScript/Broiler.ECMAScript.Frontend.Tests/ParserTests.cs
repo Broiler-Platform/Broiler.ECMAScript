@@ -789,7 +789,21 @@ public sealed class ParserTests
         Refuse(With("import defer x from 'm';", ProposalFlags.ImportDeferDeclarations));
         Refuse(With("import source x from 'm';", ProposalFlags.ImportSourceCalls | ProposalFlags.ImportDeferCalls | ProposalFlags.ImportDeferDeclarations));
         Assert.Equal("(ExpressionStatement (ImportCall Defer (StringLiteral 'm')))", Tree.Dump(Accept(With("import.defer('m');", ProposalFlags.ImportDeferCalls)).Body[0]));
-        Refuse(With("import.defer('m', b);", ProposalFlags.ImportDeferCalls));
+
+        // import.defer has the arguments of import(…) (row EP0014), import.source one argument (row EP0012).
+        foreach (var (arguments, trailing) in new[] { ("'m', b", false), ("'m', b,", true) })
+        {
+            var call = (ImportCall)((ExpressionStatement)Accept(With($"import.defer({arguments});", ProposalFlags.ImportDeferCalls)).Body[0]).Expression;
+            Assert.Equal(ImportPhase.Defer, call.Phase);
+            Assert.Equal("b", Assert.IsType<Identifier>(call.Options).Name);
+            Assert.Equal(trailing, call.TrailingComma);
+        }
+
+        Refuse(With("import.defer();", ProposalFlags.ImportDeferCalls));
+        Refuse(With("import.defer('m', b, c);", ProposalFlags.ImportDeferCalls));
+        Refuse(With("import.defer('m', ...b);", ProposalFlags.ImportDeferCalls));
+        Refuse(With("new import.defer('m', b);", ProposalFlags.ImportDeferCalls));
+        Refuse(With("import.source('m', b);", ProposalFlags.ImportSourceCalls));
         Refuse(With("new import.source('m');", ProposalFlags.ImportSourceCalls));
     }
 

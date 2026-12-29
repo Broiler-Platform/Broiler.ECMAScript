@@ -912,13 +912,14 @@ internal sealed partial class Parser
     /// An ImportCall or <c>import.meta</c> (clauses 13.3.10 and 13.3.12), and the import phases' call forms under their flags
     /// (decision D17): an ImportCall is a CallExpression, never a <c>new</c> expression's constructor.
     /// </summary>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s13 expressions grammar, cover grammars; IP=Low; Security=Medium; Resources=2; Fingerprint=3448D2
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s13 expressions grammar, cover grammars; IP=Low; Security=Medium; Resources=2; Fingerprint=126618
     // Hairs-Human:        PENDING
     private Expression ParseImportExpression(bool allowCalls)
     {
         var keyword = Advance();
         var start = StartOf(keyword);
         var token = Op;
+        var phase = ImportPhase.Evaluation;
         if (token.Kind == TokenKind.Dot)
         {
             Advance();
@@ -929,7 +930,7 @@ internal sealed partial class Parser
                 return new MetaProperty(SpanFrom(start), new IdentifierName(SpanOf(keyword), "import", false), new IdentifierName(SpanOf(name), "meta", false));
             }
 
-            var phase = IsWord(name, Word.Source) && (proposals & ProposalFlags.ImportSourceCalls) != 0 ? ImportPhase.Source
+            phase = IsWord(name, Word.Source) && (proposals & ProposalFlags.ImportSourceCalls) != 0 ? ImportPhase.Source
                 : IsWord(name, Word.Defer) && (proposals & ProposalFlags.ImportDeferCalls) != 0 ? ImportPhase.Defer
                 : ImportPhase.Evaluation;
             // An import phase's call form whose proposal the request does not admit (catalogue rows EP0012 and EP0014).
@@ -940,17 +941,22 @@ internal sealed partial class Parser
             if (phase == ImportPhase.Evaluation || !allowCalls)
                 throw Unexpected(name);
             Advance();
-            Expect(TokenKind.LeftParen);
-            var specifier = ParseAssignment(noIn: false);
-            var trailingComma = Eat(TokenKind.Comma);
-            Expect(TokenKind.RightParen);
-            return new ImportCall(SpanFrom(start), phase, specifier, null, trailingComma);
+            // import.source has one argument (row EP0012); import.defer has the arguments of import(…) (row EP0014).
+            if (phase == ImportPhase.Source)
+            {
+                Expect(TokenKind.LeftParen);
+                var specifier = ParseAssignment(noIn: false);
+                var trailingComma = Eat(TokenKind.Comma);
+                Expect(TokenKind.RightParen);
+                return new ImportCall(SpanFrom(start), phase, specifier, null, trailingComma);
+            }
+        }
+        else if (token.Kind != TokenKind.LeftParen || !allowCalls)
+        {
+            throw Unexpected(token);
         }
 
-        if (token.Kind != TokenKind.LeftParen || !allowCalls)
-            throw Unexpected(token);
-
-        Advance();
+        Expect(TokenKind.LeftParen);
         var source = ParseAssignment(noIn: false);
         Expression? options = null;
         var trailing = false;
@@ -968,7 +974,7 @@ internal sealed partial class Parser
         }
 
         Expect(TokenKind.RightParen);
-        return new ImportCall(SpanFrom(start), ImportPhase.Evaluation, source, options, trailing);
+        return new ImportCall(SpanFrom(start), phase, source, options, trailing);
     }
 
     /// <summary>A PrimaryExpression (clause 13.2), the async arrow function <c>async x =&gt; …</c> among them.</summary>
