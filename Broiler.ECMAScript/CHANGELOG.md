@@ -26,6 +26,26 @@ None.
 
 ### Observable changes
 
+None.
+
+### Data
+
+None.
+
+## 0.1.0-preview.16 — published to nuget.org
+
+Published on 2026-12-29 by `Publish shared libraries`, run 52566271002, from `c3a8fc99`, tagged `ecmascript-v0.1.0-preview.16`.
+
+### Added
+
+None.
+
+### Changed
+
+None.
+
+### Observable changes
+
 - The parser takes the second argument of `import.defer(specifier, options)`, with an optional comma after it, where the request
   admits `ImportDeferCalls`. It was refused, although row EP0014's grammar gives the form the arguments of `import(…)`.
   `import.source(…)` keeps its one argument.

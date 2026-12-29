@@ -47,10 +47,12 @@
        ecmascript-v0.1.0-preview.14), with three corrections of the Intl library. The suffix names it, so the engine's packages
        depend on the shared packages at that version.)
        (Noted 2026-12-28: Publish shared libraries, run 52268712450, published 0.1.0-preview.15 from 54209a8c (tag
-       ecmascript-v0.1.0-preview.15), the first from this repository. The suffix names it.) -->
+       ecmascript-v0.1.0-preview.15), the first from this repository. The suffix names it.)
+       (Noted 2026-12-29: Publish shared libraries, run 52566271002, published 0.1.0-preview.16 from c3a8fc99 (tag
+       ecmascript-v0.1.0-preview.16), with the second argument of import.defer. The suffix names it.) -->
   <PropertyGroup>
     <VersionPrefix>0.1.0</VersionPrefix>
-    <VersionSuffix>preview.15</VersionSuffix>
+    <VersionSuffix>preview.16</VersionSuffix>
   </PropertyGroup>
 
   <PropertyGroup>
