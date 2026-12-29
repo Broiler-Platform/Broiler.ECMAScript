@@ -26,7 +26,9 @@ None.
 
 ### Observable changes
 
-None.
+- The parser takes the second argument of `import.defer(specifier, options)`, with an optional comma after it, where the request
+  admits `ImportDeferCalls`. It was refused, although row EP0014's grammar gives the form the arguments of `import(…)`.
+  `import.source(…)` keeps its one argument.
 
 ### Data
 
