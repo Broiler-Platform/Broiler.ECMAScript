@@ -3,15 +3,15 @@
 //
 // HAIRS Code Assurance
 // --------------------
-// Relevant units:   149
-// Annotated:        149/149
-// Exempt:           86
-// Human-reviewed:   0/149
+// Relevant units:   150
+// Annotated:        150/150
+// Exempt:           85
+// Human-reviewed:   0/150
 // IP risk:          Low
 // Security risk:    Medium
 // Criteria:         0/0
 // Resource impact:  2/10 max
-// Unverified:       149
+// Unverified:       150
 //
 // GENERATED - DO NOT EDIT MANUALLY
 
@@ -156,12 +156,7 @@ internal sealed class DeclarationsWalk
     private readonly bool model;
     private readonly List<(int Start, int Sequence, Scope Scope)>? modelScopes;
     private readonly List<(int Start, int Sequence, FunctionFacts Facts)>? modelFunctions;
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=7631C9
-    // Hairs-Human:        PENDING
-    private readonly Dictionary<SyntaxNode, Scope>? scopeOf;
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=B50831
-    // Hairs-Human:        PENDING
-    private readonly Dictionary<Scope, Scope?>? parentOf;
+    private readonly object? modelIdentity;
     // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=2E3C8C
     // Hairs-Human:        PENDING
     private readonly Dictionary<SyntaxNode, FunctionFacts>? factsOf;
@@ -234,7 +229,7 @@ internal sealed class DeclarationsWalk
     // Hairs-Human:        PENDING
     private readonly LexicalRefusal? undeclaredPrivateRow;
 
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=BA4A2E
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=455918
     // Hairs-Human:        PENDING
     private DeclarationsWalk(ParseRequest request, bool buildModel, bool semantics)
     {
@@ -246,8 +241,7 @@ internal sealed class DeclarationsWalk
         {
             modelScopes = new();
             modelFunctions = new();
-            scopeOf = new(ReferenceEqualityComparer.Instance);
-            parentOf = new(ReferenceEqualityComparer.Instance);
+            modelIdentity = new();
             factsOf = new(ReferenceEqualityComparer.Instance);
             ifClauseScopes = new(ReferenceEqualityComparer.Instance);
             declaredClasses = new(ReferenceEqualityComparer.Instance);
@@ -387,12 +381,12 @@ internal sealed class DeclarationsWalk
         return list;
     }
 
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=8C679D
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=FC1A2F
     // Hairs-Human:        PENDING
     private DeclarationTables Tables()
     {
-        scopes.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Sequence.CompareTo(b.Sequence));
-        functions.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Sequence.CompareTo(b.Sequence));
+        SortBySource(scopes);
+        SortBySource(functions);
         var scopeList = new Scope[scopes.Count];
         for (var i = 0; i < scopeList.Length; i++)
             scopeList[i] = scopes[i].Scope;
@@ -402,21 +396,36 @@ internal sealed class DeclarationsWalk
         return new DeclarationTables(Array.AsReadOnly(scopeList), Array.AsReadOnly(functionList), model ? Model(scopeList) : null);
     }
 
+    /// <summary>Sorts entries by their node's start and then by their sequence; the walk mostly adds them in that order, which one pass finds.</summary>
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Low; Resources=1; Fingerprint=5EE52D
+    // Hairs-Human:        PENDING
+    private static void SortBySource<T>(List<(int Start, int Sequence, T Entry)> entries)
+    {
+        for (var i = 1; i < entries.Count; i++)
+        {
+            var (start, sequence, _) = entries[i - 1];
+            if (start < entries[i].Start || (start == entries[i].Start && sequence < entries[i].Sequence))
+                continue;
+            entries.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Sequence.CompareTo(b.Sequence));
+            return;
+        }
+    }
+
     /// <summary>
     /// The semantic model: its scopes and facts in the order of their node's start and, for one start, of the model's
     /// sequence; each declaration by its node, the tables' first, so that a class declaration's name answers its outer
     /// declaration (the session's decision D-js-declaration-of).
     /// </summary>
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=1520DC
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=D29F88
     // Hairs-Human:        PENDING
     private SemanticModel Model(Scope[] tableScopes)
     {
-        modelScopes!.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Sequence.CompareTo(b.Sequence));
-        modelFunctions!.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Sequence.CompareTo(b.Sequence));
-        var scopeList = new Scope[modelScopes.Count];
+        SortBySource(modelScopes!);
+        SortBySource(modelFunctions!);
+        var scopeList = new Scope[modelScopes!.Count];
         for (var i = 0; i < scopeList.Length; i++)
             scopeList[i] = modelScopes[i].Scope;
-        var functionList = new FunctionFacts[modelFunctions.Count];
+        var functionList = new FunctionFacts[modelFunctions!.Count];
         for (var i = 0; i < functionList.Length; i++)
             functionList[i] = modelFunctions[i].Facts;
 
@@ -442,7 +451,7 @@ internal sealed class DeclarationsWalk
         // The resolutions and the environment facts (SJL-15.2 stage 5a), from the lists the walk recorded, and the Annex B
         // aliases (SJL-15.2 stage 5b), from the model's scopes and facts.
         var (resolutionOf, environmentOf, annexBAliasOf, freeNamesOf, capturedOf) = Resolutions(scopeList, functionList, declarationOf, callerNames);
-        return new SemanticModel(Array.AsReadOnly(scopeList), Array.AsReadOnly(functionList), scopeOf!, parentOf!, declarationOf, factsOf!, targetOf!, privateOf!, privateEnvironmentOf!, resolutionOf, environmentOf, annexBAliasOf,
+        return new SemanticModel(Array.AsReadOnly(scopeList), Array.AsReadOnly(functionList), modelIdentity!, declarationOf, factsOf!, targetOf!, privateOf!, privateEnvironmentOf!, resolutionOf, environmentOf, annexBAliasOf,
             directEvalCalls, callerScopesOf, moduleRecord, namedNames!, namedKeys!, freeNamesOf, capturedOf);
     }
 
@@ -458,7 +467,7 @@ internal sealed class DeclarationsWalk
     /// none. One entry per model scope, shared by every chain that holds it, each name once in declaration order. Every map
     /// here is only looked up.
     /// </summary>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s19.2.1.1 PerformEval steps 16-18, s10.2.11 FunctionDeclarationInstantiation steps 19-32, s19.2.1.3 EvalDeclarationInstantiation step 3.d, JSD-0080 inherited context; IP=Low; Security=Medium; Resources=1; Fingerprint=7AB278
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s19.2.1.1 PerformEval steps 16-18, s10.2.11 FunctionDeclarationInstantiation steps 19-32, s19.2.1.3 EvalDeclarationInstantiation step 3.d, JSD-0080 inherited context; IP=Low; Security=Medium; Resources=1; Fingerprint=DFE8B0
     // Hairs-Human:        PENDING
     private (IReadOnlyList<CallExpression> Calls, Dictionary<CallExpression, IReadOnlyList<CallerScope>?> ScopesOf) CallerChains()
     {
@@ -495,7 +504,7 @@ internal sealed class DeclarationsWalk
             calls[i] = call;
             var chain = new List<CallerScope>();
             var inherited = false;
-            for (var scope = scopeOf![call]; scope is not null; scope = parentOf![scope])
+            for (var scope = call.ModelScope; scope is not null; scope = scope.ModelParent)
             {
                 var stop = true;
                 switch (scope.Kind)
@@ -596,7 +605,7 @@ internal sealed class DeclarationsWalk
     /// the scope that holds its declaration; the arguments object's need; and one <see cref="EnvironmentFacts"/> per facts
     /// entry. Every map and set here is only looked up; every order comes from the walk's lists or the model's.
     /// </summary>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, s10.2.11 FunctionDeclarationInstantiation steps 15-30, s19.2.1.1 PerformEval steps 16-18, JSD-0080 reference resolution; IP=Low; Security=Medium; Resources=1; Fingerprint=7BDC8D
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, s10.2.11 FunctionDeclarationInstantiation steps 15-30, s19.2.1.1 PerformEval steps 16-18, JSD-0080 reference resolution; IP=Low; Security=Medium; Resources=1; Fingerprint=991CA1
     // Hairs-Human:        PENDING
     private (Dictionary<SyntaxNode, Resolution> Resolutions, Dictionary<SyntaxNode, EnvironmentFacts> Environments, Dictionary<Declaration, Declaration> AnnexBAliases,
         Dictionary<SyntaxNode, IReadOnlyList<string>> FreeNames, Dictionary<SyntaxNode, IReadOnlyList<Declaration>> Captured) Resolutions(Scope[] scopeList, FunctionFacts[] functionList, Dictionary<SyntaxNode, Declaration> declarationOf,
@@ -646,7 +655,7 @@ internal sealed class DeclarationsWalk
 
         var program = factsOf![scopeList[0].Node];
         var isEval = program.Kind == FunctionKind.EvalCode;
-        var pass = new ResolutionPass(parentOf!, gaining, argumentsOf!, isEval, isEval && !program.IsStrict ? scopeList[0] : null, aliases.Bound, aliases.ArgumentsGains, callerNames?.Any);
+        var pass = new ResolutionPass(gaining, argumentsOf!, isEval, isEval && !program.IsStrict ? scopeList[0] : null, aliases.Bound, aliases.ArgumentsGains, callerNames?.Any);
 
         // The references and the bindings resolved when they run, in the walk's order; the arguments objects a reference
         // reads, by its binding or by a top-level var of its name (FunctionDeclarationInstantiation steps 29 and 30).
@@ -654,7 +663,7 @@ internal sealed class DeclarationsWalk
         var read = new HashSet<SyntaxNode>(ReferenceEqualityComparer.Instance);
         foreach (var node in references!)
         {
-            var answer = pass.Lookup(scopeOf![node], node is Identifier reference ? reference.Name : ((BindingIdentifier)node).Name);
+            var answer = pass.Lookup(node.ModelScope!, node is Identifier reference ? reference.Name : ((BindingIdentifier)node).Name);
             resolutionOf[node] = answer;
             if (node is Identifier && (answer.Kind == ResolutionKind.Dynamic ? answer.Fallback! : answer) is { Kind: ResolutionKind.Static, Declaration: { } declaration, Scope: { } scope })
             {
@@ -679,7 +688,7 @@ internal sealed class DeclarationsWalk
 
         // The free names and captures, the dynamic reach and the self-name use (SJL-15.2 stage 7), from the final
         // resolutions, before the environment facts that carry the two flags.
-        var captures = Captures(scopeList, functionList, resolutionOf);
+        var captures = Captures(functionList, resolutionOf);
 
         // One environment's facts per facts entry.
         var environmentOf = new Dictionary<SyntaxNode, EnvironmentFacts>(ReferenceEqualityComparer.Instance);
@@ -711,18 +720,19 @@ internal sealed class DeclarationsWalk
     /// first. The dynamic reach is each direct-eval candidate's and each <c>with</c> statement's owner and every facts node
     /// around it. No order comes from a dictionary or a set: those here are only looked up.
     /// </summary>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records OuterEnv, OrdinaryFunctionCreate Environment, ResolveBinding, s19.2.1.1 PerformEval, s14.11.2 with statement, JSD-0080 free names and captures; IP=Low; Security=Medium; Resources=2; Fingerprint=6FE81E
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records OuterEnv, OrdinaryFunctionCreate Environment, ResolveBinding, s19.2.1.1 PerformEval, s14.11.2 with statement, JSD-0080 free names and captures; IP=Low; Security=Medium; Resources=2; Fingerprint=090643
     // Hairs-Human:        PENDING
-    private (Dictionary<SyntaxNode, IReadOnlyList<string>> FreeNames, Dictionary<SyntaxNode, IReadOnlyList<Declaration>> Captured, HashSet<SyntaxNode> Reach, HashSet<SyntaxNode> SelfNamed) Captures(Scope[] scopeList,
+    private (Dictionary<SyntaxNode, IReadOnlyList<string>> FreeNames, Dictionary<SyntaxNode, IReadOnlyList<Declaration>> Captured, HashSet<SyntaxNode> Reach, HashSet<SyntaxNode> SelfNamed) Captures(
         FunctionFacts[] functionList, Dictionary<SyntaxNode, Resolution> resolutionOf)
     {
-        // Each scope's owner, by its node, the class's record, or its parent's, climbing iteratively.
+        // A scope's owner, by its node, the class's record, or its parent's, climbing iteratively; found where a reference's
+        // binding is in the scope, and kept for every scope climbed.
         var ownerOf = new Dictionary<Scope, SyntaxNode?>(ReferenceEqualityComparer.Instance);
         var pending = new List<Scope>();
-        foreach (var scope in scopeList)
+        SyntaxNode? OwnerOf(Scope scope)
         {
             SyntaxNode? owner = null;
-            for (Scope? current = scope; current is not null; current = parentOf![current])
+            for (Scope? current = scope; current is not null; current = current.ModelParent)
             {
                 if (ownerOf.TryGetValue(current, out var known))
                 {
@@ -750,6 +760,7 @@ internal sealed class DeclarationsWalk
             foreach (var climbed in pending)
                 ownerOf[climbed] = owner;
             pending.Clear();
+            return owner;
         }
 
         // Each facts node's lists, in the model's order.
@@ -776,7 +787,7 @@ internal sealed class DeclarationsWalk
             Declaration? declaration = null;
             if (answer is { Kind: ResolutionKind.Static, Scope: { } scope })
             {
-                boundary = ownerOf[scope];
+                boundary = OwnerOf(scope);
                 declaration = answer.Declaration;
                 if (declaration is { Kind: BindingKind.FunctionName })
                     selfNamed.Add(scope.Node);
@@ -905,14 +916,14 @@ internal sealed class DeclarationsWalk
     /// parameter is not a lone BindingIdentifier (Annex B.3.4); a lexical declaration of the name at the variable scope's top
     /// level. Each is a replacing <c>var</c>'s early error, or FunctionDeclarationInstantiation's own parameter test.
     /// </summary>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 Annex B.3.2, s10.2.11 FunctionDeclarationInstantiation step 32.a.i.2, GlobalDeclarationInstantiation step 12.b.ii.2, EvalDeclarationInstantiation step 13.b.ii, Annex B.3.4, JSD-0080 Annex B aliases; IP=Low; Security=Medium; Resources=1; Fingerprint=7E6435
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 Annex B.3.2, s10.2.11 FunctionDeclarationInstantiation step 32.a.i.2, GlobalDeclarationInstantiation step 12.b.ii.2, EvalDeclarationInstantiation step 13.b.ii, Annex B.3.4, JSD-0080 Annex B aliases; IP=Low; Security=Medium; Resources=1; Fingerprint=B5FF20
     // Hairs-Human:        PENDING
     private Scope? AnnexBVarScope(Scope scope, Declaration function)
     {
         if (!sloppyPlainFunctions.Contains(function.Node))
             return null;
         var name = function.Name;
-        for (var outer = parentOf![scope]; outer is not null; outer = parentOf[outer])
+        for (var outer = scope.ModelParent; outer is not null; outer = outer.ModelParent)
         {
             switch (outer.Kind)
             {
@@ -1061,9 +1072,9 @@ internal sealed class DeclarationsWalk
     /// from a scope, a <c>with</c> scope and a scope a sloppy direct <c>eval</c> may add to being dynamic entries, a scope
     /// that binds the name ending it, and the chain's end being inherited for eval code and global otherwise.
     /// </summary>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, s14.11.2 with statement, s19.2.1.1 PerformEval step 16.b, JSD-0080 reference resolution; IP=Low; Security=Low; Resources=1; Fingerprint=E75E20
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, s14.11.2 with statement, s19.2.1.1 PerformEval step 16.b, JSD-0080 reference resolution; IP=Low; Security=Low; Resources=1; Fingerprint=E9B3EC
     // Hairs-Human:        PENDING
-    private sealed class ResolutionPass(Dictionary<Scope, Scope?> parentOf, HashSet<Scope> gaining, Dictionary<SyntaxNode, Declaration> argumentsOf, bool inherited, Scope? sloppyEvalScope,
+    private sealed class ResolutionPass(HashSet<Scope> gaining, Dictionary<SyntaxNode, Declaration> argumentsOf, bool inherited, Scope? sloppyEvalScope,
         Dictionary<(Scope Scope, string Name), Declaration> aliases, HashSet<Scope> argumentsGains, HashSet<string>? callerNames)
     {
         // Hairs-AI:           Origin=AI; Spec=JSD-0080 reference resolution; IP=Low; Security=Low; Resources=1; Fingerprint=4DB646
@@ -1074,7 +1085,7 @@ internal sealed class DeclarationsWalk
         private readonly Dictionary<Scope, Dictionary<string, Declaration>> byName = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>The resolution of a name standing in a scope.</summary>
-        // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, JSD-0080 reference resolution; IP=Low; Security=Low; Resources=1; Fingerprint=77CC36
+        // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, JSD-0080 reference resolution; IP=Low; Security=Low; Resources=1; Fingerprint=A2BA1F
         // Hairs-Human:        PENDING
         internal Resolution Lookup(Scope start, string name)
         {
@@ -1083,7 +1094,7 @@ internal sealed class DeclarationsWalk
             List<Scope>? dynamic = null;
             DynamicReason? reason = null;
             Resolution? end = null;
-            for (var scope = start; scope is not null; scope = parentOf[scope])
+            for (var scope = start; scope is not null; scope = scope.ModelParent)
             {
                 if (scope.Kind == ScopeKind.With)
                 {
@@ -1208,12 +1219,13 @@ internal sealed class DeclarationsWalk
     }
 
     /// <summary>A scope of the model's, numbered by the model's sequence alone.</summary>
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=C4ED77
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=95A370
     // Hairs-Human:        PENDING
     private Scope AddModelScope(int start, Scope scope, Scope? parent)
     {
         modelScopes!.Add((start, modelSequence++, scope));
-        parentOf![scope] = parent;
+        scope.ModelIdentity = modelIdentity;
+        scope.ModelParent = parent;
         return scope;
     }
 
@@ -1237,12 +1249,12 @@ internal sealed class DeclarationsWalk
     }
 
     /// <summary>The model's scope of a node the walk handles without visiting it.</summary>
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=070F1C
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=4144FD
     // Hairs-Human:        PENDING
-    private void Record(SyntaxNode node, Scope scope) => scopeOf![node] = scope;
+    private void Record(SyntaxNode node, Scope scope) => node.ModelScope = scope;
 
     /// <summary>The model's scope of a node the walk visits nothing of, and of everything below it; iterative.</summary>
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=1BEEC9
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, JSD-0080 semantic model; IP=Low; Security=Medium; Resources=1; Fingerprint=C8E2FE
     // Hairs-Human:        PENDING
     private void RecordSubtree(SyntaxNode node, Scope scope)
     {
@@ -1252,7 +1264,7 @@ internal sealed class DeclarationsWalk
         while (pending.Count > 0)
         {
             var next = pending.Pop();
-            scopeOf![next] = scope;
+            next.ModelScope = scope;
             below.Clear();
             next.AddChildren(below);
             foreach (var child in below)
@@ -1552,23 +1564,22 @@ internal sealed class DeclarationsWalk
         _ => Shape.Function,
     };
 
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=84DDF8
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=3457CE
     // Hairs-Human:        PENDING
     private void Run<T>(IReadOnlyList<T> nodes, Context context)
         where T : SyntaxNode?
     {
-        for (var i = nodes.Count - 1; i >= 0; i--)
+        // One node of the list at a time, each with everything below it, so that the stack does not hold the whole list.
+        for (var i = 0; i < nodes.Count; i++)
         {
-            if (nodes[i] is { } node)
-                stack.Push((node, context));
-        }
-
-        while (stack.Count > 0)
-        {
-            var (node, nodeContext) = stack.Pop();
-            if (model)
-                Record(node, nodeContext.ModelScope!);
-            Visit(node, nodeContext);
+            Push(nodes[i], context);
+            while (stack.Count > 0)
+            {
+                var (node, nodeContext) = stack.Pop();
+                if (model)
+                    Record(node, nodeContext.ModelScope!);
+                Visit(node, nodeContext);
+            }
         }
     }
 
@@ -1606,7 +1617,7 @@ internal sealed class DeclarationsWalk
     // The visit: each node's own rules, then its children under their context, pushed in reverse so that they are
     // visited in source order.
 
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=1A4DE4
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=92A6B9
     // Hairs-Human:        PENDING
     private void Visit(SyntaxNode node, Context context)
     {
@@ -1720,7 +1731,8 @@ internal sealed class DeclarationsWalk
                 return;
             case BlockStatement block:
                 var blockScope = VisitStatementListScope(block, block.Body, ScopeKind.Block, Rows.EE0040, Rows.EE0041, context.Strict, context.ModelScope);
-                PushChildren(node, model ? context with { ModelScope = blockScope } : context);
+                if (block.Body.Count != 0)
+                    PushChildren(node, model ? context with { ModelScope = blockScope } : context);
                 return;
             case SwitchStatement @switch:
                 VisitSwitch(@switch, context);
@@ -2985,10 +2997,13 @@ internal sealed class DeclarationsWalk
     // ---------------------------------------------------------------------------------------------------------------
     // Statements.
 
-    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=D8746B
+    // Hairs-AI:           Origin=AI; Spec=JSD-0083 D7 D10 D11 declarations walk, ECMA-262 static semantics early errors; IP=Low; Security=Medium; Resources=1; Fingerprint=0A78A9
     // Hairs-Human:        PENDING
     private Scope VisitStatementListScope(SyntaxNode node, IReadOnlyList<Statement> body, ScopeKind kind, LexicalRefusal duplicateRow, LexicalRefusal collisionRow, bool strict, Scope? parent)
     {
+        if (body.Count == 0)
+            return AddScope(node.Span.Offset, new Scope(kind, node, Array.Empty<Declaration>()), parent);
+
         var lexical = new List<Declaration>();
         foreach (var statement in body)
             CollectLexical(statement, lexical, inBlock: true);

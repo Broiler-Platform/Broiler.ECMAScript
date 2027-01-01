@@ -437,6 +437,35 @@ public sealed class SemanticModelTests(ITestOutputHelper output)
         Assert.NotNull(model.FactsOf(First<FunctionNode>(result)));
     }
 
+    [Fact]
+    public void Empty_blocks_have_scopes_of_their_own_in_source_order()
+    {
+        // Statement lists are walked one statement at a time, and an empty block's scope is made without a declaration list.
+        const int count = 1000;
+        var (result, model) = Model(string.Concat(Enumerable.Repeat("{}{{}}", count)) + "{ let x; { { () => x; } } }");
+        var program = model.Scopes[0];
+        Assert.Null(model.ParentOf(program));
+        for (var i = 0; i < count; i++)
+        {
+            var single = (BlockStatement)result.Tree!.Body[2 * i];
+            var outer = (BlockStatement)result.Tree.Body[2 * i + 1];
+            var inner = (BlockStatement)outer.Body[0];
+            Assert.Same(single, model.Scopes[3 * i + 1].Node);
+            Assert.Same(outer, model.Scopes[3 * i + 2].Node);
+            Assert.Same(inner, model.Scopes[3 * i + 3].Node);
+            Assert.Empty(model.Scopes[3 * i + 1].Declarations);
+            Assert.Same(program, model.ScopeOf(single));
+            Assert.Same(program, model.ParentOf(model.Scopes[3 * i + 1]));
+            Assert.Same(model.Scopes[3 * i + 2], model.ScopeOf(inner));
+            Assert.Same(model.Scopes[3 * i + 2], model.ParentOf(model.Scopes[3 * i + 3]));
+        }
+
+        // The binding's scope is two blocks out: its owner is the program, so the arrow captures it and the program does not.
+        Assert.Equal(new[] { "x" }, model.FreeNames(First<FunctionNode>(result)));
+        Assert.Equal("x", Assert.Single(model.Captured(First<FunctionNode>(result))).Name);
+        Assert.Empty(model.Captured(result.Tree!));
+    }
+
     // -----------------------------------------------------------------------------------------------------------------
     // Fixtures.
 

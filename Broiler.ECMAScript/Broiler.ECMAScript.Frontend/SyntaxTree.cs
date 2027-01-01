@@ -5,7 +5,7 @@
 // --------------------
 // Relevant units:   11
 // Annotated:        11/11
-// Exempt:           92
+// Exempt:           93
 // Human-reviewed:   0/11
 // IP risk:          Low
 // Security risk:    Low
@@ -321,6 +321,13 @@ public abstract class SyntaxNode
     /// substitution. A chain that begins with this expression is charged from it, which closes the left-operand gap.")</i>
     /// </summary>
     internal int Height { get; set; } = -1;
+
+    /// <summary>
+    /// The semantic model's scope where the node stands, which <see cref="Semantics.SemanticModel.ScopeOf"/> answers; null until the
+    /// declarations walk records it, and for good where the request asks for no model. A parse makes its nodes and walks
+    /// them once, before it gives them out, so that nothing writes it after that.
+    /// </summary>
+    internal Semantics.Scope? ModelScope { get; set; }
 
     /// <summary>The node's children in source order, for a walk that needs no type test.</summary>
     // Hairs-AI:           Origin=AI; Spec=JSD-0080 output tree, JSD-0083 D15 full spans; IP=Low; Security=Low; Resources=1; Fingerprint=9EBE30
