@@ -26,6 +26,26 @@ None.
 
 ### Observable changes
 
+None.
+
+### Data
+
+None.
+
+## 0.1.0-preview.18 — published to nuget.org
+
+Published on 2027-01-01 by `Publish shared libraries`, run 53197095638, from `798713ab`, tagged `ecmascript-v0.1.0-preview.18`.
+
+### Added
+
+None.
+
+### Changed
+
+None.
+
+### Observable changes
+
 - **A date has plain spaces, as in browsers** (Broiler.VM's JSD-0095): `DateTimeFormatter` writes U+0020 where CLDR has U+202F
   before a day period, in a pattern or a name, and U+2009 around a range's dash, in `Format`, `FormatToParts`, `FormatRange` and
   `FormatRangeToParts`. English wrote `12:00:00` U+202F `AM` and `Jan 1` U+2009 `–` U+2009 `4, 1970`. Browsers replace
