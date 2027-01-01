@@ -31,6 +31,10 @@ namespace Broiler.ECMAScript.Intl.Tests.Differential;
 /// written (row T40).
 /// </para>
 /// <para>
+/// <b>Broiler.VM's text is read with plain spaces</b> in T2, T3 and T4: U+0020 for U+202F and U+2009, as its JSD-0095 decided on
+/// 2027-01-01, after the commit the copies come from. T1 compares the patterns as they are, which keep CLDR's characters.
+/// </para>
+/// <para>
 /// <b>Two readings classify a difference.</b> Where the arms differ, the library is asked again, first with the zone named by its
 /// primary identifier, Broiler.VM's [[TimeZone]] (row Z8, decision D15): a difference that removes is row Z8's, the correction of
 /// Broiler.VM. Then as Broiler.VM reads the data as well: at the data locale's language, with Broiler.VM's <c>nu</c> values,
@@ -177,7 +181,7 @@ internal static class DateTimeSection
                         return "error: RangeError";
                     var before = arms.Engine.Charged;
                     var parts = made.Formatter.Parts(arms.Engine, clipped, null);
-                    return Render(parts.Select(static p => (p.Type, p.Value, p.Source))) + " charge " + (arms.Engine.Charged - before);
+                    return Render(parts.Select(static p => (p.Type, PlainSpaces(p.Value), p.Source))) + " charge " + (arms.Engine.Charged - before);
                 },
                 reading =>
                 {
@@ -226,7 +230,7 @@ internal static class DateTimeSection
                         return "error: RangeError";
                     var before = arms.Engine.Charged;
                     var parts = made.Formatter.RangeParts(arms.Engine, x, y);
-                    return Render(parts.Select(static p => (p.Type, p.Value, p.Source))) + " charge " + (arms.Engine.Charged - before);
+                    return Render(parts.Select(static p => (p.Type, PlainSpaces(p.Value), p.Source))) + " charge " + (arms.Engine.Charged - before);
                 },
                 reading =>
                 {
@@ -302,7 +306,7 @@ internal static class DateTimeSection
             return "error: TypeError";
         var before = arms.Engine.Charged;
         var parts = formatter.Parts(arms.Engine, step.Time, null);
-        return Render(parts.Select(static p => (p.Type, p.Value, p.Source))) + " charge " + (arms.Engine.Charged - before);
+        return Render(parts.Select(static p => (p.Type, PlainSpaces(p.Value), p.Source))) + " charge " + (arms.Engine.Charged - before);
     }
 
     /// <summary>Broiler.VM's realm's step for one value: the format it takes, its time and whether its calendar passes.</summary>
@@ -345,7 +349,7 @@ internal static class DateTimeSection
             return "error: RangeError";
         var before = arms.Engine.Charged;
         var parts = formatter.RangeParts(arms.Engine, x.Time, y.Time);
-        return Render(parts.Select(static p => (p.Type, p.Value, p.Source))) + " charge " + (arms.Engine.Charged - before);
+        return Render(parts.Select(static p => (p.Type, PlainSpaces(p.Value), p.Source))) + " charge " + (arms.Engine.Charged - before);
     }
 
     private static string LibraryTemporalRange(Arms arms, FormatInput input, TemporalInput start, TemporalInput end, Reading reading)
@@ -570,6 +574,12 @@ internal static class DateTimeSection
         IntlStatus.TimeZoneOffsetHasSeconds or IntlStatus.InvalidTimeZone or IntlStatus.TimeValueOutOfRange or IntlStatus.TemporalCalendarMismatch => "error: RangeError",
         _ => "error: TypeError",
     };
+
+    /// <summary>
+    /// A part's text as Broiler.VM's JSD-0095 has it: U+0020 for CLDR's U+202F and U+2009. The copies are older than that
+    /// decision, so what the library must write is their text with the two characters replaced, and nothing else.
+    /// </summary>
+    private static string PlainSpaces(string value) => value.Replace('\u202F', ' ').Replace('\u2009', ' ');
 
     private static string Render(IEnumerable<(string Type, string Value, string? Source)> parts)
     {

@@ -235,16 +235,16 @@ public sealed class DateTimeLocaleDataTests
     }
 
     [Fact]
-    public void T12_the_hanidec_format_numbering_system_js_asks_for_differs_only_by_U_202F()
+    public void T12_the_hanidec_format_is_the_one_numbering_system_js_asks_for()
     {
         // test262's intl402/DateTimeFormat/prototype/format/numbering-system.js (ccaac100), en-US-u-nu-hanidec: its line 56 asks
-        // the 2-digit format to include "\u3007\u4E8C:\u4E09\u4E94:\u3007\u516D AM", with U+0020; the library writes CLDR 48.2.0's U+202F (row T12) and
-        // the file's digits. Its line 57, which a failure at line 56 masks, asks the {second: "numeric"} format to include "\u516D".
+        // the 2-digit format to include "\u3007\u4E8C:\u4E09\u4E94:\u3007\u516D AM", with U+0020, and its line 57 the {second: "numeric"}
+        // format to include "\u516D". (Until 2027-01-01 the library wrote CLDR's U+202F there, and line 56 failed.)
         var twoDigit = new DateTimeComponents { Hour = "2-digit", Minute = "2-digit", Second = "2-digit" };
-        Assert.Equal("\u3007\u4E8C:\u4E09\u4E94:\u3007\u516D\u202FAM", Write(Format("en-US-u-nu-hanidec", twoDigit), NumberingInstant));
+        Assert.Equal("\u3007\u4E8C:\u4E09\u4E94:\u3007\u516D AM", Write(Format("en-US-u-nu-hanidec", twoDigit), NumberingInstant));
         Assert.Contains("\u516D", Write(Format("en-US-u-nu-hanidec", new DateTimeComponents { Second = "numeric" }), NumberingInstant), StringComparison.Ordinal);
 
-        // Its lines 54 and 55, which pass before line 56 fails.
+        // Its lines 54 and 55.
         Assert.Contains("\u4E8C:\u4E09\u4E94:\u3007\u516D", Write(Format("en-US-u-nu-hanidec", new DateTimeComponents { Hour = "numeric", Minute = "numeric", Second = "numeric" }), NumberingInstant), StringComparison.Ordinal);
         Assert.Contains("\u4E8C:\u4E09\u4E94:\u3007\u516D.\u4E03\u516B\u4E5D", Write(Format("en-US-u-nu-hanidec", new DateTimeComponents { Hour = "numeric", Minute = "numeric", Second = "numeric", FractionalSecondDigits = 3 }), NumberingInstant), StringComparison.Ordinal);
     }
@@ -260,16 +260,16 @@ public sealed class DateTimeLocaleDataTests
     /// answers as ICU does, so the item changes no code; this test holds the library to the reference's answers.
     /// </summary>
     [Theory]
-    [InlineData("en", "numeric", "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "1/2/2020\u2009\u2013\u20091/5/2020")]
-    [InlineData("en", "2-digit", "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "1/2/20\u2009\u2013\u20091/5/20")]
-    [InlineData("en", null, "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "1/2\u2009\u2013\u20091/5")]
-    [InlineData("en", null, "2-digit", null, null, null, 2020, 1, 2, 2020, 3, 5, "01\u2009\u2013\u200903")]
-    [InlineData("en", null, null, "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "2\u2009\u2013\u20095")]
-    [InlineData("en", "numeric", "2-digit", "2-digit", null, null, 2020, 1, 2, 2021, 3, 5, "1/2/2020\u2009\u2013\u20093/5/2021")]
-    [InlineData("fr", "numeric", "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "02/01/2020\u2009\u2013\u200905/01/2020")]
+    [InlineData("en", "numeric", "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "1/2/2020 \u2013 1/5/2020")]
+    [InlineData("en", "2-digit", "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "1/2/20 \u2013 1/5/20")]
+    [InlineData("en", null, "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "1/2 \u2013 1/5")]
+    [InlineData("en", null, "2-digit", null, null, null, 2020, 1, 2, 2020, 3, 5, "01 \u2013 03")]
+    [InlineData("en", null, null, "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "2 \u2013 5")]
+    [InlineData("en", "numeric", "2-digit", "2-digit", null, null, 2020, 1, 2, 2021, 3, 5, "1/2/2020 \u2013 3/5/2021")]
+    [InlineData("fr", "numeric", "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "02/01/2020 \u2013 05/01/2020")]
     [InlineData("ja", "numeric", "2-digit", "2-digit", null, null, 2020, 1, 2, 2020, 1, 5, "2020/01/02\uFF5E2020/01/05")]
     [InlineData("de", "numeric", "numeric", "numeric", null, null, 2020, 1, 2, 2020, 1, 5, "02.\u201305.01.2020")]
-    [InlineData("en", null, null, null, "2-digit", "2-digit", 2020, 1, 2, 2020, 1, 2, "9:00\u2009\u2013\u200910:00\u202FAM")]
+    [InlineData("en", null, null, null, "2-digit", "2-digit", 2020, 1, 2, 2020, 1, 2, "9:00 \u2013 10:00 AM")]
     public void Item_5_range_fields_take_the_width_ICU_s_interval_patterns_give(string locale, string? year, string? month, string? day, string? hour,
         string? minute, int y1, int m1, int d1, int y2, int m2, int d2, string expected)
     {
@@ -281,8 +281,81 @@ public sealed class DateTimeLocaleDataTests
     [Fact]
     public void Item_5_a_two_digit_hour_on_a_24_hour_clock_keeps_CLDR_s_two_digits()
     {
-        Assert.Equal("09:00\u2009\u2013\u200910:00", Format("en", new DateTimeComponents { Hour = "2-digit", Minute = "2-digit" }, hourCycle: "h23")
+        Assert.Equal("09:00 \u2013 10:00", Format("en", new DateTimeComponents { Hour = "2-digit", Minute = "2-digit" }, hourCycle: "h23")
             .Formatter.FormatRange(Utc(2020, 1, 2, 9), Utc(2020, 1, 2, 10)));
+    }
+
+    // ---- 6. plain spaces (Broiler.VM's JSD-0095) --------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Item_6_a_time_and_a_range_have_U_0020_where_CLDR_has_U_202F_and_U_2009()
+    {
+        // new Date(0).toLocaleTimeString("en-US"), its toLocaleString, and a range of two dates, as Chromium 159 answers them.
+        var time = Format("en-US", new DateTimeComponents { Hour = "numeric", Minute = "numeric", Second = "numeric" }).Formatter;
+        Assert.Contains('\u202F', time.Pattern);
+        Assert.Equal("12:00:00\u0020AM", time.Format(0));
+        Assert.Equal(("literal", "\u0020"), Pair(time.FormatToParts(0)[^2]));
+        Assert.Equal("12:00:00\u0020AM", time.FormatRange(0, 0));
+        Assert.Equal(("literal", "\u0020"), Pair(time.FormatRangeToParts(0, 0)[^2]));
+
+        var both = new DateTimeComponents { Year = "numeric", Month = "numeric", Day = "numeric", Hour = "numeric", Minute = "numeric", Second = "numeric" };
+        Assert.Equal("1/1/1970, 12:00:00\u0020AM", Write(Format("en-US", both), 0));
+
+        var date = Format("en-US", dateStyle: "medium").Formatter;
+        Assert.Equal("Jan 1\u0020\u2013\u00204, 1970", date.FormatRange(0, 3 * 86_400_000.0));
+        Assert.Equal([("month", "Jan", "shared"), ("literal", " ", "shared"), ("day", "1", "startRange"), ("literal", "\u0020\u2013\u0020", "shared"),
+            ("day", "4", "endRange"), ("literal", ", ", "shared"), ("year", "1970", "shared")],
+            date.FormatRangeToParts(0, 3 * 86_400_000.0).Select(static p => (p.Type, p.Value, p.Source!)));
+
+        static (string, string) Pair(DateTimePart part) => (part.Type, part.Value);
+    }
+
+    [Fact]
+    public void Item_6_a_name_s_U_202F_is_replaced_and_U_00A0_stays()
+    {
+        // CLDR's es day periods are "a.\u202Fm." and "p.\u202Fm.": a field's own text, not the pattern's.
+        var spanish = Format("es", new DateTimeComponents { Hour = "numeric" }, hourCycle: "h12").Formatter;
+        Assert.Contains(("dayPeriod", "p.\u0020m."), spanish.FormatToParts(Instant).Select(static p => (p.Type, p.Value)));
+
+        // CLDR's nb hour range is HH\u2013HH\u00A0't', which Chromium 159 writes as it is.
+        var norwegian = Format("nb", new DateTimeComponents { Hour = "numeric" }, hourCycle: "h23").Formatter;
+        Assert.Equal("15\u201316\u00A0t", norwegian.FormatRange(Instant, Instant + 3_600_000.0));
+    }
+
+    [Fact]
+    public void Item_6_no_locale_writes_either_character_in_a_date()
+    {
+        string[] styles = ["full", "long", "medium", "short"];
+        var narrow = 0;
+
+        foreach (var locale in Data.Locales)
+        {
+            foreach (var style in styles)
+            {
+                foreach (var hourCycle in new[] { "h12", "h23" })
+                {
+                    var formatter = Format(locale, dateStyle: style, timeStyle: style, hourCycle: hourCycle).Formatter;
+                    var text = formatter.Format(Instant);
+                    Assert.Equal(text, string.Concat(formatter.FormatToParts(Instant).Select(static p => p.Value)));
+                    Plain(locale, text);
+                    narrow += formatter.Pattern.Contains('\u202F', StringComparison.Ordinal) ? 1 : 0;
+
+                    // ONE INSTANT, an hour, three days and a year: the collapsed date, the interval patterns and the fallback.
+                    foreach (var later in new[] { 0, 3_600_000.0, 3 * 86_400_000.0, 366 * 86_400_000.0 })
+                    {
+                        var range = formatter.FormatRange(Instant, Instant + later);
+                        Assert.Equal(range, string.Concat(formatter.FormatRangeToParts(Instant, Instant + later).Select(static p => p.Value)));
+                        Plain(locale, range);
+                    }
+                }
+            }
+        }
+
+        // The sweep meets the character: the patterns keep it.
+        Assert.True(narrow > 50, narrow.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+        static void Plain(string locale, string text) =>
+            Assert.False(text.AsSpan().ContainsAny('\u202F', '\u2009'), locale + ": " + string.Join(' ', text.Select(static c => ((int)c).ToString("X4", System.Globalization.CultureInfo.InvariantCulture))));
     }
 
     // ---- Broiler.VM's tables decode and answer as before ---------------------------------------------------------------------------

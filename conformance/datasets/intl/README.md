@@ -96,6 +96,10 @@ the sorted words, and the harness compares it whole. Bundle `sjl-17-001`'s
   for byte on commit and on every platform's checkout, and the harness's tests hold both to that and to their pin.
 - **Never edited.** The rule names the Broiler.VM commit it takes its copies from. Another answer or program would be
   another copy from another named commit, and a new rule; a pin line is added, never changed.
+  *(Noted 2027-01-01.)* So three copies keep answers the engines no longer give: `dates`, `temporal-intl` and `zone-names`
+  expect U+202F before a day period and U+2009 around a range's dash, where the library writes U+0020 since Broiler.VM's
+  JSD-0095. A run of part C on a later library differs on exactly those lines. What the engines answer now is held by
+  corpus revision 50's date-time vectors and by Broiler.VM's own datasets, whose divergences moved with the decision.
 
 ## Running them
 

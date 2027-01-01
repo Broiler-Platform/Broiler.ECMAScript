@@ -176,6 +176,12 @@ internal readonly record struct LocalDateTime(long Year, int Month, int Day, int
 /// CLDR's GMT format.
 /// </para>
 /// <para>
+/// <b>A date's text has plain spaces</b> (Broiler.VM's JSD-0095): U+0020 where CLDR's patterns and names have U+202F NARROW
+/// NO-BREAK SPACE, before a day period, or U+2009 THIN SPACE, around a range's dash. CLDR has had both since release 42, and
+/// browsers replace them as well, since pages split and match these Strings at their spaces.
+/// ECMA-402 leaves the text to the implementation. U+00A0 stays, and so do a number format's spaces.
+/// </para>
+/// <para>
 /// <b>Ported from Broiler.VM's <c>JsDateTimeFormatter</c></b> at its SJL-9 rule commit <c>4cf9ca44</c>, with the invariant
 /// culture's integer formatting written with <see cref="NumberFormatInfo.InvariantInfo"/> (decision D19, row T41) and the
 /// caller's <see cref="WorkCharge"/> where Broiler.VM charged its engine's meter: the output's length, once per String or
@@ -285,7 +291,8 @@ public sealed class DateTimeFormatter
     // Hairs-Human:        PENDING
     public const double MaxTime = 8_640_001_555_199_999;
 
-    /// <summary>The pattern a single time value is written in, in CLDR's pattern syntax (UTS #35 Part 4, Date Format Patterns).</summary>
+    /// <summary>The pattern a single time value is written in, in CLDR's pattern syntax (UTS #35 Part 4, Date Format Patterns),
+    /// with the spaces CLDR has there.</summary>
     public string Pattern { get; }
 
     /// <summary>FormatDateTime (<c>sec-formatdatetime</c>): the String the parts of <paramref name="time"/> make.</summary>
@@ -428,13 +435,17 @@ public sealed class DateTimeFormatter
             "shared");
     }
 
-    // Hairs-AI:           Origin=Ported; Spec=ECMA-402 sec-formatdatetimepattern sec-partitiondatetimepattern UTS35 Part 4 section 8 via Broiler.VM JsDateTimeFormatter; IP=Low; Security=Medium; Resources=2; Fingerprint=B1228A
+    // Hairs-AI:           Origin=Ported; Spec=ECMA-402 sec-formatdatetimepattern sec-partitiondatetimepattern UTS35 Part 4 section 8 via Broiler.VM JsDateTimeFormatter, JSD-0095 plain spaces; IP=Low; Security=Medium; Resources=2; Fingerprint=D4D770
     // Hairs-Human:        PENDING
     private static List<DateTimePart> ToParts(
         string text,
         List<DateTimeField> fields,
         Func<int, int, string>? source)
     {
+        // EVERY STRING AND EVERY PART PASSES HERE, so the four functions agree. One code unit replaces one, so the
+        // fields' ends, the sources and the charge, each found before, stay as they are.
+        text = text.Replace('\u202F', ' ').Replace('\u2009', ' ');
+
         var parts = new List<DateTimePart>(fields.Count * 2);
         var previous = 0;
 

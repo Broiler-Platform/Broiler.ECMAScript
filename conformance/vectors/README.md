@@ -65,11 +65,11 @@ python3 -I scripts/conformance/generate_time_zone_vectors.py --out conformance/v
 # says (its lib/ and node_modules/ in scripts/conformance/temporalref/, or a directory given by --polyfill); its tests
 # that regenerate the area read BROILER_TEMPORAL_POLYFILL and BROILER_NODE and are skipped where the reference is absent.
 python3 -I scripts/conformance/generate_temporal_vectors.py --out conformance/vectors/temporal --node <Node 22.22.0>
-# The Intl area runs ICU through the reference Node.js v26.12.0 that bundle sjl-9-001's reference.txt names, with
-# Node.js 22.22.0 as the U+202F witness, and reads the cldr-json 48.2.0 tarballs, each checked against its npm
-# integrity; its tests that regenerate the area read BROILER_INTL_NODE, BROILER_NODE and BROILER_CLDR_TARBALLS and
-# are skipped where any is absent. --spec checks every ECMA-402 clause id against the pinned text's spec/*.html.
-python3 -I scripts/conformance/generate_intl_vectors.py --node <Node v26.12.0> --witness-node <Node 22.22.0> --cldr <tarballs> --spec <ecma402 checkout>
+# The Intl area runs ICU through the reference Node.js v26.12.0 that bundle sjl-9-001's reference.txt names, and reads
+# the cldr-json 48.2.0 tarballs, each checked against its npm integrity; its tests that regenerate the area read
+# BROILER_INTL_NODE, BROILER_NODE (any other Node.js, to see it refused) and BROILER_CLDR_TARBALLS and are skipped
+# where any is absent. --spec checks every ECMA-402 clause id against the pinned text's spec/*.html.
+python3 -I scripts/conformance/generate_intl_vectors.py --node <Node v26.12.0> --cldr <tarballs> --spec <ecma402 checkout>
 # The syntax area states every expected value from the pinned ECMA-262 edition itself and needs no reference to be
 # written; --check-node checks every vector against the reference Node.js v26.12.0 that bundle sjl-9-001's
 # reference.txt names (scripts/conformance/syntaxcheck.mjs) and writes nothing, and --spec and --test262 check every
@@ -196,10 +196,10 @@ Broiler.JS/Broiler.JavaScript.Vectors.Tests -c Release".)*
   `scripts/conformance/intlref.mjs` (`ref:intlref@1`, decision D17), with three exceptions each vector records: where
   the pinned text answers otherwise the vector takes the text's answer, its note quotes ICU's, and it records ICU's as
   `overruled:intlref@1=<outcome>` where that outcome holds no space, which an `overruled:` entry cannot hold (section
-  6 of [SCHEMA.md](SCHEMA.md)); a date-time string carries U+202F where ICU's pattern has it, its positions read from
-  Node.js 22.22.0's parts, and its note records that the reference wrote U+0020 there (D17 (b)), since the reference's
-  answer always holds the U+0020 it overrules and so no `overruled:` entry can record it; and the hour cycles of a
-  region and DurationFormat's `digital` data are read from CLDR 48.2.0 itself (`ref:intlcldr@1`, decision D34), as is
+  6 of [SCHEMA.md](SCHEMA.md)); a date-time string, whole or as parts, carries U+0020 where ICU's pattern has U+202F or
+  U+2009, as browsers write it (D17 (b), as revised on 2027-01-01, corpus revision 50): the reference writes U+0020 for
+  U+202F itself, and where it writes U+2009 the vector records its answer as the first exception does; and the hour
+  cycles of a region and DurationFormat's `digital` data are read from CLDR 48.2.0 itself (`ref:intlcldr@1`, decision D34), as is
   Broiler.VM's composition of a compound unit, which row N5b's `per-engine` expectations hold (decision D35). The
   corpus copies no CLDR file; the generator reads the cldr-json tarballs by their npm integrity.
   *(Added 2026-11-04, at corpus revision 35:)* Broiler.JS's expectation for one of decision D5's extra locales is that
