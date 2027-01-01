@@ -18,7 +18,11 @@ Not yet packed under a version of its own: the stream's next version is set when
 
 ### Added
 
-None.
+- `DateParseDialect.Web`, a third dialect of `EcmaDateParser.Parse`: the strings web pages rely on, read as the browsers
+  built on V8 read them. Slash dates and dates without their zeros, months by name, a clock with `AM` or `PM`, an offset or a zone
+  name of RFC 5322 after it; and no date where a word or a sign after a number means nothing. An engine's own renderings read back
+  in every year, where V8's do not. The [adapter guide](Broiler.ECMAScript.Algorithms/docs/adapter-guide-date.md) has it in full.
+  Broiler.VM's JavaScript profile takes it; `Strict` and `BroilerVM`, which Broiler.JS calls, answer as they did.
 
 ### Changed
 

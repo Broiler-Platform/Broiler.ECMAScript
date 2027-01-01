@@ -5,7 +5,7 @@ GENERATED - DO NOT EDIT MANUALLY. Regenerate with
 `CODE-ASSURANCE.md`, `hairs.manifest.json` and every generated source header from the
 product tree.
 
-> **Status: PENDING.** Human-reviewed: 0 of 3158 relevant units. `dotnet tool run hairs -- assurance check --root Broiler.ECMAScript --release`
+> **Status: PENDING.** Human-reviewed: 0 of 3192 relevant units. `dotnet tool run hairs -- assurance check --root Broiler.ECMAScript --release`
 > fails while any relevant unit is without a decision bound to its current fingerprint.
 
 ## 1. How To Use This File
@@ -49,13 +49,13 @@ did, which is the narrower and the more useful of the two.
 
 | Metric | Value |
 |---|---:|
-| Files scanned | 171 |
-| Code units | 4998 |
-| Relevant | 3158 |
-| Exempt | 1840 |
-| Assessed | 3158 of 3158 (100%) |
-| Human reviewed | 0 of 3158 (0%) |
-| Unverified | 3158 |
+| Files scanned | 172 |
+| Code units | 5053 |
+| Relevant | 3192 |
+| Exempt | 1861 |
+| Assessed | 3192 of 3192 (100%) |
+| Human reviewed | 0 of 3192 (0%) |
+| Unverified | 3192 |
 | Aliases naming a decision | 0 |
 
 ## 4. Review States
@@ -67,11 +67,11 @@ annotations and the current fingerprints; nothing stores them.
 |---|---:|
 | NEW | 0 |
 | AI_ASSESSED | 0 |
-| HUMAN_PENDING | 3158 |
+| HUMAN_PENDING | 3192 |
 | HUMAN_APPROVED_PENDING_FINGERPRINT | 0 |
 | VERIFIED | 0 |
 | STALE | 0 |
-| EXEMPT | 1840 |
+| EXEMPT | 1861 |
 
 ## 5. Aliases In The Tree
 
@@ -151,12 +151,13 @@ relevant units in a state that blocks a release.
 | `Broiler.ECMAScript.Algorithms/Text/Utf16.cs` | 14 | 14 | 0 | 14 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Algorithms/Time/CalendarYears.cs` | 58 | 39 | 19 | 39 | Medium | High | 1/1 |
 | `Broiler.ECMAScript.Algorithms/Time/EcmaDateFormatter.cs` | 13 | 13 | 0 | 13 | Low | Medium | 0/0 |
-| `Broiler.ECMAScript.Algorithms/Time/EcmaDateParser.cs` | 23 | 18 | 5 | 18 | Low | High | 2/2 |
+| `Broiler.ECMAScript.Algorithms/Time/EcmaDateParser.cs` | 24 | 18 | 6 | 18 | Low | High | 2/2 |
 | `Broiler.ECMAScript.Algorithms/Time/EcmaTime.cs` | 37 | 37 | 0 | 37 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Algorithms/Time/IsoCalendarMath.cs` | 16 | 16 | 0 | 16 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Algorithms/Time/LocalTime.cs` | 15 | 12 | 3 | 12 | Low | High | 1/1 |
 | `Broiler.ECMAScript.Algorithms/Time/OffsetTimeZones.cs` | 14 | 10 | 4 | 10 | Low | High | 3/3 |
 | `Broiler.ECMAScript.Algorithms/Time/TimeZoneDatabase.cs` | 73 | 50 | 23 | 50 | Low | High | 3/3 |
+| `Broiler.ECMAScript.Algorithms/Time/WebDateReader.cs` | 54 | 34 | 20 | 34 | Low | High | 1/1 |
 | `Broiler.ECMAScript.Algorithms/Time/ZonedTime.cs` | 39 | 30 | 9 | 30 | Low | High | 5/5 |
 | `Broiler.ECMAScript.Algorithms/WorkCharge.cs` | 1 | 1 | 0 | 1 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Conformance/Ascii.cs` | 15 | 15 | 0 | 15 | Low | Low | 0/0 |
@@ -452,7 +453,7 @@ written out, so a unit that becomes `High` joins it at the next generation.
   - Falsified if: a year inside a table's range is not the table's, a year outside it is not its source's, or a year of magnitude above the bound completes
 - `Broiler.ECMAScript.Time.EcmaDateParser` in `Broiler.ECMAScript.Algorithms/Time/EcmaDateParser.cs` - Security=High, Spec=ECMA-262 21.4.1.32, `0047BF`, PENDING
   - Falsified if: a string outside the format is read by the strict dialect, a string of the format is refused or read at another time value, or Broiler.VM's dialect answers differently from that engine's DateParseText on a string other than a rendering of a negative year
-- `Broiler.ECMAScript.Time.EcmaDateParser.Parse(ReadOnlySpan<char>, DateParseDialect, WorkCharge?)` in `Broiler.ECMAScript.Algorithms/Time/EcmaDateParser.cs` - Security=High, Spec=ECMA-262 21.4.3.2, `5C16E2`, PENDING
+- `Broiler.ECMAScript.Time.EcmaDateParser.Parse(ReadOnlySpan<char>, DateParseDialect, WorkCharge?)` in `Broiler.ECMAScript.Algorithms/Time/EcmaDateParser.cs` - Security=High, Spec=ECMA-262 21.4.3.2, `3403B4`, PENDING
   - Falsified if: the meter is charged other than the text's length before the first character is read, or charged for an empty text
 - `Broiler.ECMAScript.Time.EcmaLocalTime.Utc(double, ILocalTimeProvider)` in `Broiler.ECMAScript.Algorithms/Time/LocalTime.cs` - Security=High, Spec=ECMA-262 21.4.1.26, `708CAB`, PENDING
   - Falsified if: a repeated local time is read at a later instant than its earliest, a skipped local time is read at an offset other than the one before its transition, or a local time with one instant is read at another
@@ -468,6 +469,8 @@ written out, so a unit that becomes `High` joins it at the next generation.
   - Falsified if: a transition at or before the instant is answered, one after the limit is answered, a later transition is answered where an earlier one changes the offset, or none is answered after 2037 where the recurring rules change the offset
 - `Broiler.ECMAScript.Time.TableZoneRules.PreviousTransition(long, bool)` in `Broiler.ECMAScript.Algorithms/Time/TimeZoneDatabase.cs` - Security=High, Spec=JSD-0076, Temporal GetNamedTimeZonePreviousTransition via Broiler.VM JsZone.PreviousTransition, `30B7EE`, PENDING
   - Falsified if: a transition at or after the instant is answered, an earlier transition is answered where a later one before the instant changes the offset, or none is answered after 2037 where the recurring rules change the offset
+- `Broiler.ECMAScript.Time.WebDateReader` in `Broiler.ECMAScript.Algorithms/Time/WebDateReader.cs` - Security=High, Spec=ECMA-262 21.4.3.2, `A5A3F7`, PENDING
+  - Falsified if: a text is read as another date than V8 reads it as, or as one where V8 reads none or the reverse, and is not one of the four kinds the remarks name; or reading a text takes more than one pass over it
 - `Broiler.ECMAScript.Time.ZonedTime.GetPossibleEpochNanoseconds(ITimeZoneRules, IsoDateTime, Span<BigInteger>, out int)` in `Broiler.ECMAScript.Algorithms/Time/ZonedTime.cs` - Security=High, Spec=JSD-0076, Temporal GetPossibleEpochNanoseconds and ECMA-262 21.4.1.20 via Broiler.VM JsTemporal.PossibleEpochNs, `57989D`, PENDING
   - Falsified if: an instant the wall time names in the zone is left out, an instant it does not name is written, the instants are not ascending, or an instant outside the range is written with Completed
 - `Broiler.ECMAScript.Time.ZonedTime.DisambiguatePossibleEpochNanoseconds(ITimeZoneRules, ReadOnlySpan<BigInteger>, IsoDateTime, Disambiguation, out BigInteger)` in `Broiler.ECMAScript.Algorithms/Time/ZonedTime.cs` - Security=High, Spec=JSD-0076, Temporal DisambiguatePossibleEpochNanoseconds via Broiler.VM JsTemporal.Disambiguate, `DD12D0`, PENDING
@@ -758,5 +761,5 @@ An assessment is a comment, so changing one moves no fingerprint anywhere, and n
 mechanical checks that it is right; the check holds its values to their vocabularies and no
 further.
 
-1855 of the 3158 assessed units declare `Origin=AI`. Reading a declaration is the only thing
+1889 of the 3192 assessed units declare `Origin=AI`. Reading a declaration is the only thing
 that makes it read.

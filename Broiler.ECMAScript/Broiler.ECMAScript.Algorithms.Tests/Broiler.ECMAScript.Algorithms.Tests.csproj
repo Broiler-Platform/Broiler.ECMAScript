@@ -29,6 +29,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Broiler.ECMAScript.Algorithms\Broiler.ECMAScript.Algorithms.csproj" />
   </ItemGroup>
+  <!-- V8's answers to texts made at random, which WebDateTests holds DateParseDialect.Web to. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Time\web-date-texts.txt" LogicalName="web-date-texts.txt" />
+  </ItemGroup>
   <!-- The Temporal adapter the library-level runner uses, linked so that the correspondence and dataset tests of the
        durations sub-area (milestone SJL-10.3, part C) compute through the same engine-side steps. -->
   <ItemGroup>

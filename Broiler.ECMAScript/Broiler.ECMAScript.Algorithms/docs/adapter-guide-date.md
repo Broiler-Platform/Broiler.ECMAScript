@@ -43,8 +43,10 @@ among it), and charging beyond the parser's.
 **Policies are parameters** (SJL-D-19): the local time zone is the `ILocalTimeProvider` the engine
 passes, and the reading of strings beyond the format is the `DateParseDialect` it passes. Broiler.VM
 passes a `FixedOffsetLocalTimeProvider` at zero named "Coordinated Universal Time" and
-`DateParseDialect.BroilerVM`; Broiler.JS passes its provider over the host's `TimeZoneInfo` and calls
-the strict dialect, its own culture-dependent reading, then Broiler.VM's dialect, in that order.
+`DateParseDialect.Web`; Broiler.JS passes its provider over the host's `TimeZoneInfo` and calls
+the strict dialect, its own culture-dependent reading, then `DateParseDialect.BroilerVM`, in that order.
+*(Revised 2027-01-01, when the web's dialect was added. Broiler.VM passed `DateParseDialect.BroilerVM`, hence the name, and
+its provider is the zone its composition states, by its JSD-0094.)*
 
 ---
 
@@ -223,7 +225,7 @@ the transition. This is §21.4.1.26's disambiguation, decision SJL-D-19's; it co
 ### Signature
 
 ```csharp
-public enum DateParseDialect { Strict = 0, BroilerVM = 1 }
+public enum DateParseDialect { Strict = 0, BroilerVM = 1, Web = 2 }
 public enum EcmaParsedKind { Invalid = 0, Utc = 1, Local = 2 }
 public readonly record struct EcmaParsedDate(EcmaParsedKind Kind, double Value);
 public static EcmaParsedDate Parse(ReadOnlySpan<char> text, DateParseDialect dialect, WorkCharge? charge = null);
@@ -258,7 +260,36 @@ public static EcmaParsedDate Parse(ReadOnlySpan<char> text, DateParseDialect dia
   with a sign and four digits, and whole numbers taken as the day or the year - which answers `Local`
   without a zone. **The one difference is P9**
   (correction of this family): a minus sign and digits are a year, when no year has been read yet, so
-  that the engine's own renderings of negative years read back.
+  that the engine's own renderings of negative years read back. Broiler.VM read by it until 2027-01-01;
+  Broiler.JS calls it for what its own grammar refuses.
+- **`Web`** *(added 2027-01-01)*: what web pages rely on, as V8 reads it. ECMA-262 leaves every text outside the format to the
+  implementation, and pages are written against what browsers answer. A text may open with a date, `YYYY[-MM[-DD]]` or a
+  sign and a year of six digits, and then:
+  - **nothing follows**: the format, UTC;
+  - **a `T` follows**: the format's time, with a fraction of any number of digits (the first three count), an offset also
+    as `±HHmm`, and `t` and `z`; anything else is no date;
+  - **anything else follows, or the text opens otherwise**: the free form, from left to right, the numbers of an opening date
+    counting as read:
+
+    | What | Is |
+    |---|---|
+    | A number before `:`, and the one that completes the clock | the hour, minutes, seconds; after a point, milliseconds. `10::30` has no minutes |
+    | Any other number | one of at most three of the date: month, day, year; or year, month, day where the first is not 1 to 31; with a month's name, day and year, or year and day. What is missing is 1. A year of 0 to 49 is 2000 to 2049, one of 50 to 99 is 1950 to 1999 |
+    | A word that begins with a month's three letters, in any case | the month |
+    | `AM`, `PM` after a clock | the half of the day; an hour past 12 is then no date |
+    | `Z`, `UT`, `UTC`, `GMT`, `EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT` after a number | the zone, by RFC 5322, 4.3 |
+    | `+` or `-` after a clock or after UTC, with `h`, `hh`, `hmm`, `hhmm` or `hh:mm`, blanks allowed | the offset |
+    | `(` to the `)` that closes it | a comment |
+    | Any other word or sign, or a `)` | passed over before the first number, **no date after it** |
+    | `/`, `,`, `.` and other characters, blanks, and a `-` between parts | passed over |
+
+    Without a zone the answer is `Local`. The year 2001, which `Jan 5` gives, is the missing 1 read as a year of two digits.
+
+  **It answers as V8 does but for four kinds of text**, each on purpose: a rendering of this language's own, which opens with a
+  weekday, keeps its year as written, so that `Fri, 01 Jan -0001` and `Sat, 01 Jan 0050` read back (21.4.3.2), where V8
+  answers NaN and 1950; `-000000` is no year (21.4.1.32.1); a fraction of more than nine digits keeps the zeros it opens
+  with; and an offset of 2^31 seconds or more is no date. 3,600,000 texts made at random by
+  `scripts/conformance/web_date_texts.js` had no other difference from V8 12.4, and 2,400 of them are retained in the tests.
 
 ### Preconditions
 
@@ -275,7 +306,7 @@ public static EcmaParsedDate Parse(ReadOnlySpan<char> text, DateParseDialect dia
 
 | Parameter | Broiler.JS passes | Broiler.VM passes | Why they differ |
 |---|---|---|---|
-| `dialect` | `Strict`, then its own culture-dependent reading (SJL-D-17), then `BroilerVM` | `BroilerVM` | each engine's order of grammars is its own (JSD-0072, decision 3) |
+| `dialect` | `Strict`, then its own culture-dependent reading (SJL-D-17), then `BroilerVM` | `Web`, and until 2027-01-01 `BroilerVM` | each engine's order of grammars is its own (JSD-0072, decision 3) |
 | `charge` | `null` | its meter | Broiler.JS has no budget |
 
 ## `EcmaDateFormatter` — ECMA-262 §21.4.4.41, §21.4.4.43, §21.4.4.36

@@ -13,15 +13,15 @@ and the figures below are the measurement of how far from that claim the per-uni
 
 | Metric | Value |
 |---|---:|
-| Files scanned | 171 |
+| Files scanned | 172 |
 | Files not covered | 0 |
-| Files carrying an annotation | 171 |
-| Code units | 4998 |
-| Relevant | 3158 |
-| Exempt by predicate | 1840 |
-| Annotated | 3158 of 3158 (100%) |
-| Human reviewed | 0 of 3158 (0%) |
-| Unverified | 3158 |
+| Files carrying an annotation | 172 |
+| Code units | 5053 |
+| Relevant | 3192 |
+| Exempt by predicate | 1861 |
+| Annotated | 3192 of 3192 (100%) |
+| Human reviewed | 0 of 3192 (0%) |
+| Unverified | 3192 |
 
 ## Review states
 
@@ -29,18 +29,18 @@ and the figures below are the measurement of how far from that claim the per-uni
 |---|---:|
 | NEW | 0 |
 | AI_ASSESSED | 0 |
-| HUMAN_PENDING | 3158 |
+| HUMAN_PENDING | 3192 |
 | HUMAN_APPROVED_PENDING_FINGERPRINT | 0 |
 | VERIFIED | 0 |
 | STALE | 0 |
-| EXEMPT | 1840 |
+| EXEMPT | 1861 |
 
 ## IP risk
 
 | Value | Units |
 |---|---:|
 | None | 51 |
-| Low | 3189 |
+| Low | 3223 |
 | Medium | 8 |
 | High | 0 |
 | Unknown | 0 |
@@ -51,9 +51,9 @@ and the figures below are the measurement of how far from that claim the per-uni
 | Value | Units |
 |---|---:|
 | None | 77 |
-| Low | 2018 |
-| Medium | 918 |
-| High | 235 |
+| Low | 2039 |
+| Medium | 930 |
+| High | 236 |
 | Critical | 0 |
 | *not annotated* | 0 |
 
@@ -63,7 +63,7 @@ and the figures below are the measurement of how far from that claim the per-uni
 |---|---:|
 | Maximum | 9 / 10 |
 | Average over annotated units | 1.0 / 10 |
-| Units scored | 3158 |
+| Units scored | 3192 |
 
 ## High-security review areas
 
@@ -165,6 +165,7 @@ and the figures below are the measurement of how far from that claim the per-uni
 - `Broiler.ECMAScript.Time.TimeZoneDatabase.TryFind(ReadOnlySpan<char>, out TimeZoneId)` in `Broiler.ECMAScript.Algorithms/Time/TimeZoneDatabase.cs` - Security=High, human line PENDING
 - `Broiler.ECMAScript.Time.TableZoneRules.NextTransition(long, long, bool)` in `Broiler.ECMAScript.Algorithms/Time/TimeZoneDatabase.cs` - Security=High, human line PENDING
 - `Broiler.ECMAScript.Time.TableZoneRules.PreviousTransition(long, bool)` in `Broiler.ECMAScript.Algorithms/Time/TimeZoneDatabase.cs` - Security=High, human line PENDING
+- `Broiler.ECMAScript.Time.WebDateReader` in `Broiler.ECMAScript.Algorithms/Time/WebDateReader.cs` - Security=High, human line PENDING
 - `Broiler.ECMAScript.Time.ZonedTime.GetPossibleEpochNanoseconds(ITimeZoneRules, IsoDateTime, Span<BigInteger>, out int)` in `Broiler.ECMAScript.Algorithms/Time/ZonedTime.cs` - Security=High, human line PENDING
 - `Broiler.ECMAScript.Time.ZonedTime.DisambiguatePossibleEpochNanoseconds(ITimeZoneRules, ReadOnlySpan<BigInteger>, IsoDateTime, Disambiguation, out BigInteger)` in `Broiler.ECMAScript.Algorithms/Time/ZonedTime.cs` - Security=High, human line PENDING
 - `Broiler.ECMAScript.Time.ZonedTime.GetStartOfDay(ITimeZoneRules, IsoDate, out BigInteger)` in `Broiler.ECMAScript.Algorithms/Time/ZonedTime.cs` - Security=High, human line PENDING
@@ -307,8 +308,8 @@ and the figures below are the measurement of how far from that claim the per-uni
 
 | Metric | Value |
 |---|---:|
-| Units carrying a criterion | 235 |
-| Units required to carry one | 235 |
+| Units carrying a criterion | 236 |
+| Units required to carry one | 236 |
 | Required and missing | 0 |
 
 A `// Hairs-Falsified-If:` line states, at the declaration, the observation that would make
@@ -335,8 +336,8 @@ that the rule is reviewable in one place rather than in several hundred.
 | CompilerSuppliedRecordOrEnumMember | 131 |
 | DelegatingOverrideOrOperator | 6 |
 | InsideAssemblyMarker | 0 |
-| FieldDeclaringStorage | 260 |
-| EnumMemberOfADeclaredVocabulary | 808 |
+| FieldDeclaringStorage | 280 |
+| EnumMemberOfADeclaredVocabulary | 809 |
 | DeclaredInSource | 0 |
 
 ## Per-unit exemptions
@@ -360,14 +361,14 @@ through a `<Compile Include>` it states, is left out of the record.
 ## Change detection
 
 `hairs.manifest.json` lists **every** code unit in the 5 covered assemblies -
-4998 of them, exempt and relevant alike - with the fingerprint of its declaration.
+5053 of them, exempt and relevant alike - with the fingerprint of its declaration.
 This manifest is a change-detection record, not a review. A unit listed there is watched, not reviewed:
 the entry records what the declaration's tokens hashed to when the generator last ran, and
 nothing else. What the manifest adds is that a unit the exemption predicate treats as
 trivial is no longer invisible: a semantic change to one moves a value in a generated file
 the check compares byte for byte. `dotnet tool run hairs -- assurance check --root Broiler.ECMAScript` holds the manifest to the tree.
 
-Beside the units it lists **every covered file** - 171 of them - with a
+Beside the units it lists **every covered file** - 172 of them - with a
 fingerprint over the complete token stream of its compilation unit. A unit entry exists only
 for a declaration kind the scanner enumerates, and an enumeration is a whitelist: an
 `[assembly: ...]` attribute is a member of nothing and can be in no unit at all.
