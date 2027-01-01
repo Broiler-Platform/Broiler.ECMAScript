@@ -26,7 +26,12 @@ None.
 
 ### Observable changes
 
-None.
+- **A date has plain spaces, as in browsers** (Broiler.VM's JSD-0095): `DateTimeFormatter` writes U+0020 where CLDR has U+202F
+  before a day period, in a pattern or a name, and U+2009 around a range's dash, in `Format`, `FormatToParts`, `FormatRange` and
+  `FormatRangeToParts`. English wrote `12:00:00` U+202F `AM` and `Jan 1` U+2009 `–` U+2009 `4, 1970`. Browsers replace
+  both, since pages split and match these Strings at their spaces. test262's
+  `intl402/DateTimeFormat/prototype/format/numbering-system.js` asks for the plain space. `Pattern` keeps CLDR's text, and
+  U+00A0 and every character of a number format stay. Corpus revision 50 has the vectors.
 
 ### Data
 

@@ -1,8 +1,8 @@
 """Tests of the Intl area's generator (corpus revision 27, milestone SJL-9.2, work package SJL-9.2a).
 
 The committed files' shape runs everywhere. Regenerating the area needs the references: the reference Node.js v26.12.0
-(BROILER_INTL_NODE), the U+202F witness Node.js 22.22.0 (BROILER_NODE, or `node` on PATH) and the directory holding
-the cldr-json 48.2.0 tarballs (BROILER_CLDR_TARBALLS); those tests are skipped where any is absent. The check of the
+(BROILER_INTL_NODE), another Node.js to see refused (BROILER_NODE, or `node` on PATH) and the directory holding the
+cldr-json 48.2.0 tarballs (BROILER_CLDR_TARBALLS); those tests are skipped where any is absent. The check of the
 clause ids against the pinned ECMA-402 text reads BROILER_ECMA402_SPEC (a directory holding its spec/*.html at the
 pinned revision) and is skipped where it is not given.
 """
@@ -30,7 +30,7 @@ CORPUS = REPOSITORY / "conformance" / "vectors"
 COMMITTED = CORPUS / "intl"
 FILES = ("date-times", "durations", "locales", "numbers-and-text", "values-and-plurals")
 REFERENCE_NODE = os.environ.get("BROILER_INTL_NODE")
-WITNESS_NODE = os.environ.get("BROILER_NODE") or shutil.which("node")
+OTHER_NODE = os.environ.get("BROILER_NODE") or shutil.which("node")
 CLDR = os.environ.get("BROILER_CLDR_TARBALLS")
 ROW = r"[LMPNSTUZ]\d+[a-z]?"
 
@@ -45,8 +45,9 @@ def version(node: str | None) -> str | None:
 
 
 NEEDS_REFERENCE = unittest.skipUnless(
-    version(REFERENCE_NODE) == "v26.12.0" and version(WITNESS_NODE) == "v22.22.0" and CLDR and Path(CLDR).is_dir(),
-    "no reference here; set BROILER_INTL_NODE (v26.12.0), BROILER_NODE (v22.22.0) and BROILER_CLDR_TARBALLS")
+    version(REFERENCE_NODE) == "v26.12.0" and version(OTHER_NODE) not in (None, "v26.12.0") and CLDR
+    and Path(CLDR).is_dir(),
+    "no reference here; set BROILER_INTL_NODE (v26.12.0), BROILER_NODE (any other) and BROILER_CLDR_TARBALLS")
 
 
 def read_records(path: Path) -> list[dict[str, str]]:
@@ -88,7 +89,7 @@ def rows_named(note: str) -> set[str]:
 
 
 def arguments(out: Path) -> list[str]:
-    return ["--out", str(out), "--node", str(REFERENCE_NODE), "--witness-node", str(WITNESS_NODE), "--cldr", str(CLDR)]
+    return ["--out", str(out), "--node", str(REFERENCE_NODE), "--cldr", str(CLDR)]
 
 
 @NEEDS_REFERENCE
@@ -104,8 +105,7 @@ class GeneratorTests(unittest.TestCase):
     def test_a_node_that_is_not_the_reference_is_refused_and_nothing_is_written(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
             out = Path(scratch) / "out"
-            refused = ["--out", str(out), "--node", str(WITNESS_NODE), "--witness-node", str(WITNESS_NODE),
-                       "--cldr", str(CLDR)]
+            refused = ["--out", str(out), "--node", str(OTHER_NODE), "--cldr", str(CLDR)]
             self.assertEqual(2, generator.main(refused))
             self.assertFalse(out.exists())
 
@@ -244,20 +244,28 @@ class CommittedFileTests(unittest.TestCase):
                     name, _, rest = entry.split(":", 1)[1].partition("@")
                     self.assertTrue(pins[name].startswith(rest.split("#")[0]), vector_id)
 
-    def test_date_time_strings_carry_no_character_beyond_the_witness_s_U_202F(self) -> None:
-        # Decision D17 (b): a vector takes U+202F from the witness where ICU's pattern has it, and its note records
-        # that the reference wrote U+0020 there. No overruled: entry can record the reference's answer, which holds
-        # the U+0020 it overrules (SCHEMA.md section 6: an entry holds no space).
-        restored = 0
+    def test_date_time_strings_carry_plain_spaces(self) -> None:
+        # Decision D17 (b), as revised on 2027-01-01: no expected value of the date-time sub-area holds U+202F or
+        # U+2009, and a vector that departs from the reference for it quotes the reference's answer.
+        replaced = 0
         for vector_id, vector in self.vectors.items():
-            if "U+202F where ICU's pattern has it" in vector["note"]:
-                restored += 1
-                self.assertIn("\\u202F", vector["out"], vector_id)
-                self.assertIn("the reference wrote U+0020 there", vector["note"], vector_id)
-            self.assertNotIn("intlref-v8", vector["prov"], vector_id)
+            if vector_id.startswith("intl/date-times/"):
+                for key, value in vector.items():
+                    if key == "out" or key.startswith("per-engine."):
+                        self.assertNotRegex(value, r"\\u(202F|2009)", (vector_id, key))
+            if "U+0020 where ICU's pattern has U+2009" in vector["note"]:
+                replaced += 1
+                self.assertTrue(vector_id.startswith("intl/date-times/"), vector_id)
+                self.assertRegex(vector["note"], r"\(the reference answered str:.*\\u2009", vector_id)
             for entry in vector["prov"].split(" "):
                 self.assertNotIn(" ", entry, vector_id)
-        self.assertGreater(restored, 0)
+        self.assertGreater(replaced, 0)
+
+    def test_a_number_keeps_the_narrow_space_of_its_grouping(self) -> None:
+        kept = [vector_id for vector_id, vector in self.vectors.items()
+                if any("\\u202F" in value for key, value in vector.items() if key == "out" or key.startswith("per-engine."))]
+        self.assertGreater(len(kept), 0)
+        self.assertTrue(all(vector_id.startswith("intl/numbers-and-text/") for vector_id in kept), kept)
 
     def test_every_class_is_one_the_schema_defines_with_its_fields(self) -> None:
         for vector_id, vector in self.vectors.items():
