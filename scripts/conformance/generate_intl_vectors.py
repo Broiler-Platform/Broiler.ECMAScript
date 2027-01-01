@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Write the Intl area of the conformance corpus (revisions 27 and 28, milestone SJL-9.2, work package SJL-9.2a).
 
-    python3 -I scripts/conformance/generate_intl_vectors.py --node <Node v26.12.0> --witness-node <Node 22.22.0>
+    python3 -I scripts/conformance/generate_intl_vectors.py --node <Node v26.12.0>
         --cldr <directory holding the cldr-json 48.2.0 tarballs> [--out conformance/vectors/intl] [--spec <ecma402>]
 
 THE AREA. Five files, one per sub-area of Broiler.VM's JSD-0082 (the area verdict) in the order its decision D3 takes
@@ -23,12 +23,12 @@ Node.js release bundle sjl-9-001's reference.txt names, v26.12.0 (ICU 78.3, CLDR
 - where the pinned ECMA-402 text gives another answer, the vector takes the text's, argued in its note against the
   clause its provenance names, which quotes the reference's answer, and records it as ``overruled:intlref@1=<outcome>``
   where that outcome holds no space, which an overruled: entry cannot hold (SCHEMA.md section 6) (``Case.text``);
-- (D17 (b)) a date-time string carries U+202F where ICU's pattern has it. V8 writes U+0020 there, in the reference's
-  `format`, `formatToParts` and range methods alike, so the positions are read from the witness, Node.js 22.22.0's
-  parts, which keep U+202F (intlref.mjs --witness): a vector takes them only where the witness's answer equals the
-  reference's character for character once U+202F is read as U+0020, and its note records that the reference wrote
-  U+0020 there. No overruled: entry records the reference's answer, which always holds the U+0020 it overrules; a
-  date-time case whose answers do not align so is refused;
+- (D17 (b), as revised on 2027-01-01 by Broiler.VM's JSD-0095) a date-time string, whole or as parts, carries U+0020
+  where ICU's pattern has U+202F (NARROW NO-BREAK SPACE) or U+2009 (THIN SPACE), as browsers write it. The reference
+  writes U+0020 for U+202F itself and keeps U+2009, which browsers replace as well; ``plain_spaces`` replaces it, and
+  the vector records the reference's answer as the first exception does. Nothing else of ICU's answer moves: U+00A0
+  stays, and so does every character a number format writes. (Until corpus revision 50 the vector carried U+202F where
+  ICU's pattern has it, its positions read from the parts Node.js 22.22.0 writes, the witness.);
 - (D34) a DurationFormat `digital` line takes CLDR 48.2.0's own reading of the locale's time separator and of
   `durationUnit-type-hms` (two-digit hours where it begins `hh`), read by this generator from the cldr-json tarballs,
   each checked against its npm integrity (``ref:intlcldr@1``), and records ICU's one-digit hours as overruled.
@@ -81,7 +81,7 @@ DEFAULT_OUT = CORPUS / "intl"
 INTLREF = SCRIPTS / "intlref.mjs"
 UNION = REPOSITORY / "docs" / "evidence" / "sjl-9-001" / "locales" / "union.tsv"
 SINCE = 27              # the corpus revision that added the area
-CORPUS_REVISION = 50    # the corpus revision this generator writes: REVISIONS.md's last row
+CORPUS_REVISION = 51    # the corpus revision this generator writes: REVISIONS.md's last row
 GENERATOR = "generate_intl_vectors.py"
 DIVERGENCES = SCRIPTS / "intl-divergences.txt"
 
@@ -372,7 +372,6 @@ class Case:
     #                                                               states the plan's rule
     per_engine_same: bool = False    # impl-defined: both engines' plans take the library's answer, the reference's
     impl_reason: str = ""
-    witness: bool = False            # a date-time string: U+202F from the witness (D17 (b))
     cldr: str | None = None          # D34: the expected outcome read from CLDR 48.2.0 by this generator
     extra_prov: tuple[str, ...] = ()
     vm_moves: tuple[str, ...] = ()   # D5: the service locales Broiler.VM resolves otherwise, filled by generate()
@@ -426,6 +425,8 @@ ENGINE_POLICY_D7 = ("Decision D7: each engine's default-locale and available-loc
                     "removes LANG)")
 
 
+PLAIN_SPACE_REASON = ("U+0020 where ICU's pattern has U+2009 (decision D17 (b), as revised on 2027-01-01), as browsers "
+                      "write it")
 TW_REASON = ("CLDR 48.2.0's supplemental aliases.json (cldr-core, the data both engines adopt) replaces the language "
              "tw by ak (reason macrolanguage), and CanonicalizeUnicodeLocaleId applies UTS #35's canonicalization "
              "over that data; the generator checks the alias in the tarball")
@@ -1340,8 +1341,7 @@ def cases_d() -> None:
     for script in (f'new Date({FRIDAY}).toLocaleDateString("en", {{hour: "numeric", timeZone: "UTC"}})',
                    f'new Date({FRIDAY}).toLocaleTimeString("en", {{year: "numeric", timeZone: "UTC"}})'):
         add("d", "options", "Date.prototype.toLocale* (required and defaults)", script, ["en"], "T2",
-            P("sec-createdatetimeformat"), "row T2: a component outside the method's own still formats",
-            witness=True)
+            P("sec-createdatetimeformat"), "row T2: a component outside the method's own still formats")
     # T3: a String as the options argument (Broiler.JS's extension, SJL-D-17, decision R5 of bundle sjl-6-001).
     for fmt_string, js_answer in (("yyyy", "2024"), ("yyyy-MM-dd", "2024-01-05")):
         add("d", "options", "Date.prototype.toLocaleDateString (String options)",
@@ -1403,20 +1403,19 @@ def cases_d() -> None:
             f'(function () {{ var f = new Intl.DateTimeFormat("en", {{{opts}}}); var g = new Intl.DateTimeFormat("en", '
             f'{{{opts}, timeZone: f.resolvedOptions().timeZone}}); return f.format({FRIDAY}) === g.format({FRIDAY}); }})()',
             ["en"], "T27", fmt, "row T27: the default zone is named as the resolved zone, in every host zone")
-    # T12 (data): U+202F before the day period and the date-time joins.
+    # T12 (data): the space before the day period, and the date-time joins.
     for opts in ('timeStyle: "short"', 'timeStyle: "medium"', 'timeStyle: "long"', 'timeStyle: "full"',
                  'dateStyle: "full", timeStyle: "short"', 'dateStyle: "long", timeStyle: "medium"',
                  'dateStyle: "medium", timeStyle: "short"', 'dateStyle: "short", timeStyle: "full"',
                  'hour: "numeric", minute: "numeric"', 'hour: "numeric"', 'weekday: "long", hour: "numeric", minute: "2-digit"'):
         add("d", "patterns", DTF, dtf("en", opts), ["en"], "T12", fmt,
-            "row T12 (data, C5): CLDR's patterns, U+202F before the day period and the atTime join (decision D17 (b) "
-            "for U+202F)", witness=True)
+            "row T12 (data, C5): CLDR's patterns and the atTime join, with U+0020 before the day period where CLDR has "
+            "U+202F (decision D17 (b), as revised on 2027-01-01)")
         add("d", "patterns", "Intl.DateTimeFormat.prototype.formatToParts", j(dtf("en", opts, method="formatToParts")),
-            ["en"], "T12", fmt, "row T12, as parts", witness=True)
+            ["en"], "T12", fmt, "row T12, as parts")
     for script in (f'new Date({FRIDAY}).toLocaleString("en-US", {{timeZone: "UTC"}})',
                    f'new Date({FRIDAY}).toLocaleTimeString("en-US", {{timeZone: "UTC"}})'):
-        add("d", "patterns", "Date.prototype.toLocaleString", script, ["en-US"], "T12", fmt, "row T12, through Date",
-            witness=True)
+        add("d", "patterns", "Date.prototype.toLocaleString", script, ["en-US"], "T12", fmt, "row T12, through Date")
     # T13 (implementation-defined): pattern selection by the best-fit matcher.
     for locale, opts in (("en", 'weekday: "long", day: "numeric"'), ("en", 'minute: "2-digit"'),
                          ("en", 'hour12: false, hour: "numeric", minute: "numeric"'), ("en", 'timeZoneName: "short"'),
@@ -1424,7 +1423,7 @@ def cases_d() -> None:
                          ("en", 'month: "short", day: "numeric", hour: "numeric"')):
         add("d", "patterns", DTF, dtf(locale, opts), [locale], "T13", E("sec-bestfitformatmatcher") + fmt,
             "row T13 (implementation-defined): BestFitFormatMatcher's choice, CLDR's skeletons through the pattern "
-            "generator", witness=True, per_engine_same=True, impl_reason=LIBRARY_TAKES)
+            "generator", per_engine_same=True, impl_reason=LIBRARY_TAKES)
     # T14 (corrections of Broiler.JS) and T15 (data): German names and layouts.
     for locale in ("de", "de-AT"):
         for opts in ('month: "long"', 'month: "short"', 'month: "narrow"', 'weekday: "long"', 'weekday: "short"',
@@ -1433,7 +1432,7 @@ def cases_d() -> None:
                      'dateStyle: "full", timeStyle: "full"', 'hour: "numeric"', 'month: "numeric", day: "numeric"',
                      'weekday: "short", month: "short", day: "numeric"', 'hour: "numeric", minute: "numeric", second: "numeric", fractionalSecondDigits: 3'):
             add("d", "names", DTF, dtf(locale, opts), [locale], "T14 T15", fmt,
-                "rows T14 (names outside English) and T15 (data: German layouts)", witness=True)
+                "rows T14 (names outside English) and T15 (data: German layouts)")
     for month in (0, 2, 4):
         add("d", "names", DTF, dtf("de", 'month: "long"', f"Date.UTC(2024, {month}, 5)"), ["de"], "T14", fmt,
             "row T14: German month names, March's included")
@@ -1441,32 +1440,32 @@ def cases_d() -> None:
     for locale in ("fr", "es", "it", "ja", "ko", "zh-TW", "ar-EG", "ru", "en-GB", "en-IN", "pt-BR"):
         for opts in ('dateStyle: "short"', 'dateStyle: "long"', 'month: "long"', 'weekday: "long"', 'hour: "numeric", minute: "numeric"'):
             add("d", "locales", DTF, dtf(locale, opts), [locale], "T16", fmt,
-                "row T16 (data, C5): the locale's own patterns and names", witness=True)
+                "row T16 (data, C5): the locale's own patterns and names")
     # T17 (data), T18 (implementation-defined), T19, T20: day periods.
     for hour, minute in ((0, 0), (0, 30), (3, 0), (6, 0), (12, 0), (18, 0), (21, 0)):
         add("d", "dayperiods", DTF, dtf("en", 'hour: "numeric", dayPeriod: "long"', f"Date.UTC(2024, 0, 5, {hour}, {minute})"),
-            ["en"], "T17", fmt, "row T17 (data, C5): CLDR's en day-period rules", witness=True)
+            ["en"], "T17", fmt, "row T17 (data, C5): CLDR's en day-period rules")
     for locale, opts, hour, minute in (("en", 'dayPeriod: "long"', 12, 0), ("en", 'dayPeriod: "long"', 12, 1),
                                        ("en", 'hour: "numeric", minute: "numeric", dayPeriod: "long"', 12, 1),
                                        ("de", 'dayPeriod: "long"', 0, 0), ("de", 'hour: "numeric", dayPeriod: "long"', 0, 0)):
         add("d", "dayperiods", DTF, dtf(locale, opts, f"Date.UTC(2024, 0, 5, {hour}, {minute})"), [locale], "T18", fmt,
-            "row T18 (implementation-defined): noon and midnight", witness=True, per_engine_same=True,
+            "row T18 (implementation-defined): noon and midnight", per_engine_same=True,
             impl_reason=LIBRARY_TAKES)
     for opts in ('dayPeriod: "long", year: "numeric", month: "short", day: "numeric"', 'dayPeriod: "long", weekday: "long"',
                  'dayPeriod: "long", hour: "numeric", minute: "numeric"',
                  'dayPeriod: "narrow", hour: "numeric", minute: "numeric", second: "numeric"', 'dayPeriod: "long", minute: "numeric"'):
         add("d", "dayperiods", DTF, dtf("en", opts), ["en"], "T19", fmt,
-            "row T19: every field of the selected pattern is written with the day period", witness=True)
+            "row T19: every field of the selected pattern is written with the day period")
     add("d", "dayperiods", "Intl.DateTimeFormat.prototype.formatRange",
         f'new Intl.DateTimeFormat("en", {{dayPeriod: "long", hour: "numeric", timeZone: "UTC"}}).formatRange(Date.UTC(2024, 0, 5, 9), Date.UTC(2024, 0, 5, 15))',
-        ["en"], "T19", E("sec-partitiondatetimerangepattern"), "row T19, as a range", witness=True)
+        ["en"], "T19", E("sec-partitiondatetimerangepattern"), "row T19, as a range")
     for locale, opts in (("en", 'dayPeriod: "long", hour: "numeric", hourCycle: "h23"'), ("de", 'dayPeriod: "long", hour: "numeric"')):
         add("d", "dayperiods", DTF, dtf(locale, opts, "Date.UTC(2024, 0, 5, 15)"), [locale], "T20", fmt,
-            "row T20 (implementation-defined): a day period with a 24-hour cycle", witness=True, per_engine_same=True,
+            "row T20 (implementation-defined): a day period with a 24-hour cycle", per_engine_same=True,
             impl_reason=LIBRARY_TAKES)
     add("d", "dayperiods", "Intl.DateTimeFormat.prototype.formatToParts",
         j(dtf("de", 'dayPeriod: "long", hour: "numeric"', "Date.UTC(2024, 0, 5, 15)", "formatToParts")), ["de"], "T20",
-        fmt, "row T20, as parts", witness=True, per_engine_same=True, impl_reason=LIBRARY_TAKES)
+        fmt, "row T20, as parts", per_engine_same=True, impl_reason=LIBRARY_TAKES)
     # T22 (data), T23 (implementation-defined), T24 (data), T26 (implementation-defined, decision D15): zone names.
     zname = ("(function (f, t) {{ var p = f.formatToParts(t); for (var i = 0; i < p.length; i++) if (p[i].type === "
              '"timeZoneName") return p[i].value; }})(new Intl.DateTimeFormat({loc}, {{timeZone: {zone}, timeZoneName: '
@@ -1520,8 +1519,7 @@ def cases_d() -> None:
         add("d", "ranges", "Intl.DateTimeFormat.prototype.formatRange",
             f'new Intl.DateTimeFormat("en", {{{opts}, timeZone: "UTC"}}).formatRange({a}, {b})', ["en"], "T29",
             E("sec-partitiondatetimerangepattern"),
-            "row T29: PartitionDateTimeRangePattern compares every field of the two times, displayed or not",
-            witness=True)
+            "row T29: PartitionDateTimeRangePattern compares every field of the two times, displayed or not")
     add("d", "ranges", "Intl.DateTimeFormat.prototype.formatRangeToParts",
         j(f'new Intl.DateTimeFormat("en", {{weekday: "short", timeZone: "UTC"}}).formatRangeToParts(Date.UTC(2024, 0, 2), Date.UTC(2024, 0, 3))'),
         ["en"], "T29", E("sec-partitiondatetimerangepattern"), "row T29, as parts")
@@ -1540,7 +1538,7 @@ def cases_d() -> None:
             f"new Intl.DateTimeFormat({js(loc)}, {{{opts}{zone}}}).formatRange({a}, {b})", [loc], "T30 T31",
             E("sec-datetimeformat-range-pattern-record", "sec-partitiondatetimerangepattern"),
             "rows T30 (implementation-defined: CLDR's intervalFormats with ICU's fallbacks) and T31 (data: the range "
-            "separator)", witness=True, per_engine_same=True, impl_reason=LIBRARY_TAKES)
+            "separator)", per_engine_same=True, impl_reason=LIBRARY_TAKES)
     # T33 (implementation-defined): calendar resolution.
     for tag in ("en-u-ca-islamic", "en-u-ca-islamic-rgsa"):
         for prop, library in (("calendar", "islamic-tbla"), ("locale", tag)):
@@ -1959,7 +1957,7 @@ def family_cases(extra: Sequence[str], two_digit_hours: Iterable[str] = ()) -> N
     """One vector per table family for each extra locale (decision D17). Each note names the family's rows, the row of
     its table and every row a difference of the family's vector confirms: a percent's fraction digits (M5); a day
     period's flexible rules, its dropping under a 24-hour cycle and its names (T17, T20, T14); a time pattern's
-    U+202F, hour cycle and day-period names (T12, T10, T14); and, for a locale of two_digit_hours, whose CLDR 48.2.0
+    space, hour cycle and day-period names (T12, T10, T14); and, for a locale of two_digit_hours, whose CLDR 48.2.0
     durationUnit-type-hms begins hh, a duration's two-digit hours (U14, decision D34), which GetDurationUnitOptions
     applies whatever style the hours resolve (corpus revision 39, the owner's decision of 2026-11-12, "Row U14": until
     then the duration family's note named U15 alone)."""
@@ -2013,19 +2011,18 @@ def family_cases(extra: Sequence[str], two_digit_hours: Iterable[str] = ()) -> N
             f'[new Intl.DisplayNames({t}, {{type: "language"}}).of("de"), new Intl.DisplayNames({t}, {{type: "region"}}).of("US")].join("|")',
             [tag], "S8", E("sec-Intl.DisplayNames.prototype.of"), "display names (an X1 adoption)")
         family("d", DTF, dtf(tag, 'dateStyle: "full"'), [tag], "T16 T14", E("sec-formatdatetimepattern"),
-            "date patterns and names", witness=True)
+            "date patterns and names")
         family("d", DTF, dtf(tag, 'timeStyle: "short"'), [tag], "T16 T12 T10 T14",
-            E("sec-formatdatetimepattern"), "time patterns, with the locale's hour cycle and day-period names",
-            witness=True)
+            E("sec-formatdatetimepattern"), "time patterns, with the locale's hour cycle and day-period names")
         family("d", "Intl.DateTimeFormat.prototype.resolvedOptions",
             f'new Intl.DateTimeFormat({t}, {{hour: "numeric"}}).resolvedOptions().hourCycle', [tag], "T10",
             E("sec-intl.datetimeformat-internal-slots"), "time data")
         family("d", DTF, dtf(tag, 'hour: "numeric", dayPeriod: "long"', "Date.UTC(2024, 0, 5, 15)"), [tag],
             "T17 T20 T16 T14", E("sec-formatdatetimepattern"),
-            "day periods, which the locale's 24-hour cycle drops, and their names", witness=True)
+            "day periods, which the locale's 24-hour cycle drops, and their names")
         family("d", "Intl.DateTimeFormat.prototype.formatRange",
             f'new Intl.DateTimeFormat({t}, {{dateStyle: "medium", timeZone: "UTC"}}).formatRange(Date.UTC(2024, 0, 5), Date.UTC(2024, 0, 7))',
-            [tag], "T30 T31", E("sec-partitiondatetimerangepattern"), "interval formats", witness=True,
+            [tag], "T30 T31", E("sec-partitiondatetimerangepattern"), "interval formats",
             per_engine_same=True, impl_reason=LIBRARY_TAKES)
         family("d", "Intl.DateTimeFormat (timeZoneName)",
             f'(function (p) {{ for (var i = 0; i < p.length; i++) if (p[i].type === "timeZoneName") return p[i].value; }})(new Intl.DateTimeFormat({t}, {{timeZone: "America/New_York", timeZoneName: "long"}}).formatToParts({FRIDAY}))',
@@ -2045,20 +2042,17 @@ def family_cases(extra: Sequence[str], two_digit_hours: Iterable[str] = ()) -> N
 # ---- Running the references -----------------------------------------------------------------------------------
 
 
-def run_driver(node: str, requests: list[dict], witness: bool, scratch: Path) -> dict[str, str]:
+def run_driver(node: str, requests: list[dict], scratch: Path) -> dict[str, str]:
     """Runs intlref.mjs over the requests and answers each one's rendered outcome by its id."""
-    name = "witness" if witness else "reference"
-    request_path = scratch / f"{name}-requests.json"
-    answer_path = scratch / f"{name}-answers.json"
+    request_path = scratch / "requests.json"
+    answer_path = scratch / "answers.json"
     request_path.write_text(json.dumps(requests), encoding="utf-8")
     command = [node, str(INTLREF), str(CORPUS / "prelude.js"), str(request_path), str(answer_path)]
-    if witness:
-        command.append("--witness")
     environment = {k: v for k, v in os.environ.items() if k not in ("LANG", "LANGUAGE", "TZ") and not k.startswith("LC_")}
     environment["TZ"] = "UTC"
     process = subprocess.run(command, env=environment, capture_output=True, text=True)
     if process.returncode != 0:
-        raise GeneratorError(f"intlref.mjs ({name}) exited with {process.returncode}: {process.stderr.strip()}")
+        raise GeneratorError(f"intlref.mjs exited with {process.returncode}: {process.stderr.strip()}")
     answers = json.loads(answer_path.read_text(encoding="utf-8"))
     return {a["id"]: a["outcome"] for a in answers["answers"]}
 
@@ -2102,33 +2096,25 @@ class Vector:
     notes: list[str]
 
 
-def restore_nnbsp(case: Case, ref: str, witness: str | None, problems: list[str]) -> tuple[str, bool]:
-    """Decision D17 (b): the reference's date-time string with U+202F where the witness's parts have it, when the
-    two agree character for character once U+202F is read as U+0020; and whether it was restored."""
-    if not case.witness or witness is None:
-        return ref, False
-    r, w = decode_str(ref), decode_str(witness)
-    if r is None or w is None or w == r:
-        return ref, False
-    if w.replace("\u202f", " ") == r:
-        return "value: str:" + quote(w), True
-    if "\u202f" in w:
-        problems.append(f"{case.script}: the witness answers {witness} and the reference {ref}, which do not "
-                        "align; the case cannot be written")
-    return ref, False
+def plain_spaces(case: Case, ref: str) -> str:
+    """Decision D17 (b), as revised on 2027-01-01: the reference's answer with U+0020 for U+202F and U+2009, where the
+    case is of the date-time sub-area, (d), and the answer a String; any other answer as it is."""
+    text = decode_str(ref) if case.sub == "d" else None
+    if text is None or not set(text) & {"\u202f", "\u2009"}:
+        return ref
+    return "value: str:" + quote(text.replace("\u202f", " ").replace("\u2009", " "))
 
 
-def resolve(case: Case, ref: str, witness: str | None, extra: dict[str, str], problems: list[str],
-            vm: tuple[str, str | None] | None = None, text_answer: str | None = None) -> Vector:
+def resolve(case: Case, ref: str, extra: dict[str, str], vm: str | None = None,
+            text_answer: str | None = None) -> Vector:
     prov = list(case.clauses) + list(case.extra_prov)
     notes = [case.note]
     source = [REF]
-    out, restored = restore_nnbsp(case, ref, witness, problems)
-    if restored:
-        # No overruled: entry can record the reference's answer, which holds the U+0020 it overrules (an entry holds
-        # no space, SCHEMA.md section 6), so the note records it.
-        notes.append("U+202F where ICU's pattern has it (decision D17 (b)), its positions from the witness's "
-                     "parts; the reference wrote U+0020 there")
+    out = plain_spaces(case, ref)
+    if out != ref:
+        notes.append(f"{PLAIN_SPACE_REASON} (the reference answered {ref[len('value: '):]})")
+        if " " not in compact(ref):
+            source.append(OVERRULED + compact(ref))
     expected = case.text or case.cldr or text_answer or (case.text_fn(ref) if case.text_fn else None)
     if expected is not None:
         if expected != out:
@@ -2145,14 +2131,14 @@ def resolve(case: Case, ref: str, witness: str | None, extra: dict[str, str], pr
             source = [REF_CLDR, REF]
     per_engine: dict[str, str] = dict(case.per_engine)
     for engine, answer in extra.items():
-        per_engine[engine] = answer
+        per_engine[engine] = plain_spaces(case, answer)
     if case.per_engine_same:
         per_engine = {"broiler-js": out, "broiler-vm": out}
     if case.collapse_same and all(v == out for v in per_engine.values()):
         per_engine = {}
     impl_notes = [case.impl_reason] if per_engine else []
     if vm is not None and "broiler-vm" not in case.per_engine and "broiler-vm" not in case.per_engine_ref:
-        vm_answer, _ = restore_nnbsp(case, vm[0], vm[1], problems)
+        vm_answer = plain_spaces(case, vm)
         if vm_answer != out:
             per_engine.setdefault("broiler-js", out)
             per_engine["broiler-vm"] = vm_answer
@@ -2270,13 +2256,14 @@ def write_files(vectors: Sequence[Vector], out: Path, header: dict[str, list[str
 
 HEADER = [
     "Expected values: ICU 78.3 with CLDR 48.0 through Node.js v26.12.0, the reference bundle sjl-9-001's reference.txt",
-    "names (ref:intlref@1); the pinned ECMA-402 text's answer where it rules (overruled:); U+202F where ICU's pattern",
-    "has it, its positions from Node.js 22.22.0's parts (decision D17 (b)); CLDR 48.2.0 itself for the hour cycles of",
-    "UTS #35 Time Data and decision D34's digital lines (ref:intlcldr@1). Each note names the correspondence's rows.",
+    "names (ref:intlref@1); the pinned ECMA-402 text's answer where it rules (overruled:); U+0020 in a date-time string",
+    "where ICU's pattern has U+202F or U+2009 (decision D17 (b), as revised on 2027-01-01); CLDR 48.2.0 itself for the",
+    "hour cycles of UTS #35 Time Data and decision D34's digital lines (ref:intlcldr@1). Each note names the",
+    "correspondence's rows.",
 ]
 
 
-def generate(node: str, witness_node: str, cldr_dir: Path, out: Path, spec: Path | None) -> dict[str, int]:
+def generate(node: str, cldr_dir: Path, out: Path, spec: Path | None) -> dict[str, int]:
     CASES.clear()
     cldr = Cldr(cldr_dir)
     # TW_REASON's alias, read where it is stated.
@@ -2316,12 +2303,9 @@ def generate(node: str, witness_node: str, cldr_dir: Path, out: Path, spec: Path
         if missing:
             raise GeneratorError(f"clause ids the pinned text does not have: {missing}")
     requests = []
-    witness_requests = []
     extras: list[dict[str, str]] = []
     for index, case in enumerate(cases):
         requests.append({"id": f"c{index}", "script": case.script})
-        if case.witness and "Temporal" not in case.script:
-            witness_requests.append({"id": f"c{index}", "script": case.script})
         mine = {}
         for engine, script in case.per_engine_ref.items():
             requests.append({"id": f"c{index}-{engine}", "script": script})
@@ -2334,21 +2318,14 @@ def generate(node: str, witness_node: str, cldr_dir: Path, out: Path, spec: Path
             if moves:
                 case.vm_moves = tuple(moves)
                 requests.append({"id": f"c{index}-vm", "script": moved})
-                if case.witness and "Temporal" not in moved:
-                    witness_requests.append({"id": f"c{index}-vm", "script": moved})
     with tempfile.TemporaryDirectory() as scratch:
-        answers = run_driver(node, requests, False, Path(scratch))
-        witnessed = run_driver(witness_node, witness_requests, True, Path(scratch)) if witness_requests else {}
-    problems: list[str] = []
+        answers = run_driver(node, requests, Path(scratch))
     vectors = []
     for index, case in enumerate(cases):
         extra_out = {engine: answers[key] for engine, key in extras[index].items()}
-        vm = (answers[f"c{index}-vm"], witnessed.get(f"c{index}-vm")) if case.vm_moves else None
+        vm = answers[f"c{index}-vm"] if case.vm_moves else None
         text_answer = answers[f"c{index}-text"] if case.text_ref is not None else None
-        vectors.append(resolve(case, answers[f"c{index}"], witnessed.get(f"c{index}"), extra_out, problems, vm,
-                               text_answer))
-    if problems:
-        raise GeneratorError("\n".join(problems))
+        vectors.append(resolve(case, answers[f"c{index}"], extra_out, vm, text_answer))
     header = {sub: HEADER + [f"Broiler.JS's extra locales (decision D5): {', '.join(extra)}."] if sub else HEADER
               for sub in FILES}
     return write_files(vectors, out, header, read_divergences(DIVERGENCES))
@@ -2357,13 +2334,12 @@ def generate(node: str, witness_node: str, cldr_dir: Path, out: Path, spec: Path
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("--node", required=True, help="the reference Node.js v26.12.0")
-    parser.add_argument("--witness-node", required=True, help="Node.js 22.22.0, the U+202F witness")
     parser.add_argument("--cldr", required=True, help="the directory holding the cldr-json 48.2.0 tarballs")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--spec", help="a directory holding the pinned ECMA-402's spec/*.html, to check clause ids")
     arguments = parser.parse_args(argv)
     try:
-        counts = generate(arguments.node, arguments.witness_node, Path(arguments.cldr), Path(arguments.out),
+        counts = generate(arguments.node, Path(arguments.cldr), Path(arguments.out),
                           Path(arguments.spec) if arguments.spec else None)
     except GeneratorError as error:
         print(f"{GENERATOR}: {error}", file=sys.stderr)

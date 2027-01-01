@@ -45,12 +45,12 @@ from generate_number_vectors import js_string_literal, splitmix64, string_value 
 # adds the time-zone area (generate_time_zone_vectors.py), nor revision 22, which classifies its divergences, nor
 # revision 23, which retires them, nor revision 24, which adds the Temporal area (generate_temporal_vectors.py) and
 # widens the schema's provenance, nor revision 25, which classifies its differences, nor revision 26, which retires
-# them. Revision 50 adds the strings web pages write (WEB_TEXT_REVISION) and gives Broiler.VM's expectation of every
+# them. Revision 50 is the Intl area's. Revision 51 adds the strings web pages write (WEB_TEXT_REVISION) and gives Broiler.VM's expectation of every
 # string outside the format, and `out`, the reading of the shared library's web dialect, which that engine moves to.
-CORPUS_REVISION = 50
+CORPUS_REVISION = 51
 FIRST_REVISION = 14
 OUTSIDE_FORMAT_REVISION = 16
-WEB_TEXT_REVISION = 50
+WEB_TEXT_REVISION = 51
 GENERATOR = "ref:dateref@1"
 SPEC = "spec:es2026@0248456c"
 ENGINES = ("broiler-js", "broiler-vm")
@@ -635,7 +635,7 @@ def outside_format_strings() -> list[tuple[str, str, float, float]]:
     from either engine. Every string is read as UTC by whichever grammar reads it, so no expectation depends on
     the zone. NaN is an invalid date. Revision 17: Broiler.JS's reading is the one its cut-over, milestone SJL-6.5,
     commits it to, which reads the strict dialect, then its own grammar, then Broiler.VM's dialect; it changes for
-    the two strings its own grammar refuses, which Broiler.VM's dialect reads. Revision 50: Broiler.VM's reading, and
+    the two strings its own grammar refuses, which Broiler.VM's dialect reads. Revision 51: Broiler.VM's reading, and
     `out`, is the web dialect's."""
     nan = math.nan
     either = utc(1, 0, 1, 5, 30)  # 0001-01-01T00:00 at the offset -05:30
@@ -667,7 +667,7 @@ def outside_format_strings() -> list[tuple[str, str, float, float]]:
 
 def outside_format(corpus: Corpus) -> None:
     note = ("outside the format, so implementation-defined; out is the web dialect's answer (EcmaDateParser, "
-            "DateParseDialect.Web), and Broiler.VM's since it reads by that one (correction JSC-366). Broiler.JS's expectation "
+            "DateParseDialect.Web), and Broiler.VM's since it reads by that one (correction JSC-367). Broiler.JS's expectation "
             "is its reading since its cut-over, milestone SJL-6.5, which reads the strict dialect, then its own grammar, "
             "then Broiler.VM's dialect, as JSD-0072 orders them. "
             "The kind is one bundle sjl-6-001's reference-arm comparison classified (b): ")
@@ -701,7 +701,7 @@ def outside_format(corpus: Corpus) -> None:
 
 
 def web_texts() -> tuple[list[tuple[str, str, float, float | None]], list[tuple[str, str, str, str | None]]]:
-    """Corpus revision 50: strings as web pages, mail and servers write them, each with the web dialect's reading and,
+    """Corpus revision 51: strings as web pages, mail and servers write them, each with the web dialect's reading and,
     where its own differs, Broiler.JS's. The first list holds strings every reading of which names its zone or is no
     date, by their time values; the second the others, by their local fields, which are the same in every zone. Each
     reading is computed here from the dialect's description. No string is here that Broiler.JS's grammar reads by its
@@ -740,7 +740,7 @@ def web_texts() -> tuple[list[tuple[str, str, float, float | None]], list[tuple[
 
 def web_text(corpus: Corpus) -> None:
     note = ("outside the format, so implementation-defined; out is the web dialect's answer (EcmaDateParser, "
-            "DateParseDialect.Web), which is V8's, and Broiler.VM's since it reads by that one (correction JSC-366). Broiler.JS's "
+            "DateParseDialect.Web), which is V8's, and Broiler.VM's since it reads by that one (correction JSC-367). Broiler.JS's "
             "is its own grammar's, or, for what that refuses, Broiler.VM's dialect's (decision SJL-D-17): ")
     timed, local = web_texts()
     for text, kind, reading, js_reading in timed:

@@ -252,6 +252,13 @@ own.)*
   it changes; the tests hold it to the reference's answers, and the datasets' line `16 en {"year":"2-digit",...}` retains
   `3/5/24 – 3/6/24` from ICU 77.1.
 
+*(Noted 2027-01-01, on the owner's request of that day; Broiler.VM's JSD-0095: **a date has plain spaces.** `DateTimeFormatter`
+writes U+0020 for CLDR's U+202F and U+2009 in every String and part, as browsers do. It replaces them
+where the text is cut into parts, which each of the four functions passes, and not in the patterns: names carry U+202F as well
+(`es` `p.` U+202F `m.`), and `Pattern` and the component lists read from it stay CLDR's. One code unit replaces one, so a field's
+ends, a part's source and the charge do not move. This takes back the ruling of 2026-11-09, "Follow CLDR, dated ruling", for
+these two characters, and its alternative not taken then, "Plain space like V8", holds.)*
+
 *(Noted 2026-11-02, at SJL-9.3d: sub-area (d) as built, and the readings its code makes that the item above does not
 state, so that sub-area (e), SJL-9.3f's packing and the cut-overs inherit them knowingly. Its public names are
 `DateTimeFormat` with its records `DateTimeFormatOptions`, `DateTimeComponents`, `DateTimeValue` and the enumerations

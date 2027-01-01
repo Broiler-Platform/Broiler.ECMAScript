@@ -9,7 +9,7 @@ namespace Broiler.ECMAScript.Runners;
 /// <summary>
 /// The Date area (corpus revision 14, with its strings outside the format at revision 16): each operation as an engine's adapter calls the library, with the
 /// script's own reading of the result where a vector's script shows it through a built-in. A string outside the format is read in the
-/// web dialect, whose answer is such a vector's <c>out</c> since corpus revision 50; an engine's own rendering in both dialects an
+/// web dialect, whose answer is such a vector's <c>out</c> since corpus revision 51; an engine's own rendering in both dialects an
 /// engine reads its renderings back in, which have to agree.
 /// </summary>
 /// <remarks>

@@ -101,13 +101,13 @@ public sealed class DateTimeTests
         var h11 = Format("en", components, hourCycle: "h11");
         Assert.Equal("h11", h11.HourCycle);
         Assert.Contains('K', h11.Formatter.Pattern);
-        Assert.Equal("0:05\u202FAM", Write(h11, Utc(2024, 1, 5, 0, 5)));
-        Assert.Equal("0:05\u202FPM", Write(h11, Utc(2024, 1, 5, 12, 5)));
-        Assert.Equal("11:05\u202FPM", Write(h11, Utc(2024, 1, 5, 23, 5)));
+        Assert.Equal("0:05 AM", Write(h11, Utc(2024, 1, 5, 0, 5)));
+        Assert.Equal("0:05 PM", Write(h11, Utc(2024, 1, 5, 12, 5)));
+        Assert.Equal("11:05 PM", Write(h11, Utc(2024, 1, 5, 23, 5)));
 
         var h12 = Format("en", components, hourCycle: "h12");
-        Assert.Equal("12:05\u202FAM", Write(h12, Utc(2024, 1, 5, 0, 5)));
-        Assert.Equal("12:05\u202FPM", Write(h12, Utc(2024, 1, 5, 12, 5)));
+        Assert.Equal("12:05 AM", Write(h12, Utc(2024, 1, 5, 0, 5)));
+        Assert.Equal("12:05 PM", Write(h12, Utc(2024, 1, 5, 12, 5)));
 
         var h23 = Format("en", new DateTimeComponents { Hour = "2-digit", Minute = "2-digit" }, hourCycle: "h23");
         Assert.Equal("h23", h23.HourCycle);
@@ -172,10 +172,10 @@ public sealed class DateTimeTests
     }
 
     [Fact]
-    public void T12_CLDR_s_patterns_write_U_202F_and_the_atTime_join()
+    public void T12_CLDR_s_patterns_write_a_space_before_the_day_period_and_the_atTime_join()
     {
-        Assert.Equal("3:07 PM", Write(Format("en", timeStyle: "short"), Instant));
-        Assert.StartsWith("Friday, January 5, 2024 at 3:07:09 PM", Write(Format("en", dateStyle: "full", timeStyle: "full"), Instant), StringComparison.Ordinal);
+        Assert.Equal("3:07 PM", Write(Format("en", timeStyle: "short"), Instant));
+        Assert.StartsWith("Friday, January 5, 2024 at 3:07:09 PM", Write(Format("en", dateStyle: "full", timeStyle: "full"), Instant), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -291,11 +291,11 @@ public sealed class DateTimeTests
     public void T29_a_range_compares_fields_the_format_does_not_display()
     {
         var weekday = Format("en", new DateTimeComponents { Weekday = "short" });
-        Assert.Equal("Fri – Sun", weekday.Formatter.FormatRange(Instant, Utc(2024, 1, 7, 10)));
+        Assert.Equal("Fri – Sun", weekday.Formatter.FormatRange(Instant, Utc(2024, 1, 7, 10)));
         var parts = weekday.Formatter.FormatRangeToParts(Utc(2024, 1, 2), Utc(2024, 1, 3));
-        Assert.Equal([("weekday", "Tue", "startRange"), ("literal", " – ", "shared"), ("weekday", "Wed", "endRange")],
+        Assert.Equal([("weekday", "Tue", "startRange"), ("literal", " – ", "shared"), ("weekday", "Wed", "endRange")],
             parts.Select(static p => (p.Type, p.Value, p.Source)));
-        Assert.Equal("Jan 5 – 7, 2024",
+        Assert.Equal("Jan 5 – 7, 2024",
             Format("en", new DateTimeComponents { Year = "numeric", Month = "short", Day = "numeric" }).Formatter.FormatRange(Utc(2024, 1, 5), Utc(2024, 1, 7)));
         var same = Format("en", dateStyle: "long").Formatter.FormatRangeToParts(Instant, Instant);
         Assert.All(same, static p => Assert.Equal("shared", p.Source));
@@ -327,17 +327,17 @@ public sealed class DateTimeTests
     [Fact]
     public void T30_and_T31_interval_patterns_and_the_range_separator()
     {
-        Assert.Equal("January 5\u2009\u2013\u2009February 7",
+        Assert.Equal("January 5 \u2013 February 7",
             Format("en", new DateTimeComponents { Month = "long", Day = "numeric" }).Formatter.FormatRange(Utc(2024, 1, 5), Utc(2024, 2, 7)));
         Assert.Equal("05.\u201307.01.2024",
             Format("de", new DateTimeComponents { Year = "numeric", Month = "2-digit", Day = "2-digit" }).Formatter.FormatRange(Utc(2024, 1, 5), Utc(2024, 1, 7)));
-        Assert.Equal("4 BC\u2009\u2013\u20092024 AD",
+        Assert.Equal("4 BC \u2013 2024 AD",
             Format("en", new DateTimeComponents { Year = "numeric" }).Formatter.FormatRange(Utc(-3, 6, 1), Instant));
 
         // THE FALLBACK: CLDR's intervalFormatFallback joins two full dates where no interval pattern applies.
         var separator = Format("en", dateStyle: "short", timeStyle: "short").Formatter.FormatRangeToParts(Instant, Instant + 400 * 86_400_000.0)
             .Single(static p => p.Source == "shared");
-        Assert.Equal(("literal", "\u2009\u2013\u2009"), (separator.Type, separator.Value));
+        Assert.Equal(("literal", " \u2013 "), (separator.Type, separator.Value));
     }
 
     [Fact]
@@ -355,7 +355,7 @@ public sealed class DateTimeTests
 
         // X AFTER Y: the range is written from x to y, as given.
         Assert.Equal(IntlStatus.Completed, format.HandleDateTimeRange(DateTimeValue.Number(Utc(2024, 1, 7)), DateTimeValue.Number(Utc(2024, 1, 5)), out formatter, out var x, out var y));
-        Assert.Equal("1/7/2024\u2009\u2013\u20091/5/2024", formatter!.FormatRange(x, y));
+        Assert.Equal("1/7/2024 \u2013 1/5/2024", formatter!.FormatRange(x, y));
     }
 
     // ---- T33 to T37: calendars and numbering systems ---------------------------------------------------------------------
@@ -404,11 +404,11 @@ public sealed class DateTimeTests
         var format = Format("en", new DateTimeComponents { Hour = "numeric", Minute = "numeric" }, timeZone: "America/New_York");
         var gap = DateTimeValue.PlainDateTime(new IsoDateTime(new IsoDate(2024, 3, 10), new IsoTime(2, 30, 0, 0, 0, 0)), "iso8601");
         Assert.Equal(IntlStatus.Completed, format.HandleDateTimeValue(gap, out var formatter, out var time));
-        Assert.Equal("2:30 AM", formatter!.Format(time));
+        Assert.Equal("2:30 AM", formatter!.Format(time));
 
         var instant = DateTimeValue.Instant(new BigInteger(Instant) * 1_000_000);
         Assert.Equal(IntlStatus.Completed, format.HandleDateTimeValue(instant, out formatter, out time));
-        Assert.Equal("10:07 AM", formatter!.Format(time));
+        Assert.Equal("10:07 AM", formatter!.Format(time));
     }
 
     [Fact]
@@ -442,7 +442,7 @@ public sealed class DateTimeTests
 
             Assert.Equal(IntlStatus.Completed, format.HandleDateTimeRange(DateTimeValue.PlainDate(new IsoDate(-271821, 4, 19), calendar),
                 DateTimeValue.PlainDate(new IsoDate(275760, 9, 13), calendar), out var range, out var x, out var y));
-            Assert.Equal("4/19/271822 BC\u2009\u2013\u20099/13/275760 AD", range!.FormatRange(x, y));
+            Assert.Equal("4/19/271822 BC \u2013 9/13/275760 AD", range!.FormatRange(x, y));
         }
     }
 
