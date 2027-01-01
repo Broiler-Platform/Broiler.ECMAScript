@@ -8,9 +8,9 @@ namespace Broiler.ECMAScript.Runners;
 
 /// <summary>
 /// The Date area (corpus revision 14, with its strings outside the format at revision 16): each operation as an engine's adapter calls the library, with the
-/// script's own reading of the result where a vector's script shows it through a built-in. A string outside the format is read as both
-/// engines' adapters ask the library to read it, in the strict dialect and then, for what that refuses, in Broiler.VM's (since corpus
-/// revision 17, where both engines' expectations of two such strings agree on that dialect's reading).
+/// script's own reading of the result where a vector's script shows it through a built-in. A string outside the format is read in the
+/// web dialect, whose answer is such a vector's <c>out</c> since corpus revision 51; an engine's own rendering in both dialects an
+/// engine reads its renderings back in, which have to agree.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -71,15 +71,15 @@ internal sealed partial class AlgorithmsLibrary
             case "Date.parse, the Date Time String Format": return Number(DateParse(inputs[0].Chars, DateParseDialect.Strict));
             case "Date.parse, a date-time form without an offset":
                 return Text(LocalFields(DateParse(inputs[0].Chars, DateParseDialect.Strict), 7));
-            case "Date.parse, a numeric slash date": return Text(LocalFields(DateParse(inputs[0].Chars, DateParseDialect.Strict), 5));
-            case "Date.parse, a string outside the format": return Number(DateParseOutsideFormat(inputs[0].Chars));
+            case "Date.parse, a numeric slash date": return Text(LocalFields(DateParse(inputs[0].Chars, DateParseDialect.Web), 5));
+            case "Date.parse, a string outside the format": return Number(DateParse(inputs[0].Chars, DateParseDialect.Web));
             case "Date.parse, a string outside the format, its local fields":
-                return Text(LocalFields(DateParseOutsideFormat(inputs[0].Chars), 5));
+                return Text(LocalFields(DateParse(inputs[0].Chars, DateParseDialect.Web), 5));
             case "Date.parse of toISOString":
                 return Number(EcmaDateFormatter.TryToIsoString(inputs[0].Number, out var iso) ? DateParse(iso, DateParseDialect.Strict) : double.NaN);
-            case "Date.parse of toUTCString": return Number(DateParse(EcmaDateFormatter.ToUtcString(inputs[0].Number), DateParseDialect.BroilerVM));
+            case "Date.parse of toUTCString": return Number(DateParseRendering(EcmaDateFormatter.ToUtcString(inputs[0].Number)));
             case "Date.parse of toString":
-                return Number(DateParse(EcmaDateFormatter.ToDateString(inputs[0].Number, DateZone), DateParseDialect.BroilerVM));
+                return Number(DateParseRendering(EcmaDateFormatter.ToDateString(inputs[0].Number, DateZone)));
             case "Date.parse, a date-only form is UTC":
                 return Boolean(DateParse(inputs[0].Chars, DateParseDialect.Strict) == UtcOfLocalFields(DateParse(inputs[0].Chars, DateParseDialect.Strict)));
             case "Date.parse, a date-time form is local time":
@@ -208,12 +208,12 @@ internal sealed partial class AlgorithmsLibrary
         };
     }
 
-    // The library's part of either engine's Date.parse for a string outside the format: the strict dialect, then Broiler.VM's for
-    // what it refuses. Broiler.JS's own grammar, between the two, is that engine's, not the library's.
-    private static double DateParseOutsideFormat(string text)
+    // A rendering, read back in the web dialect, which is Broiler.VM's, and in Broiler.VM's earlier one, which Broiler.JS reads what
+    // its own grammar refuses in. The answers are one, or there is none.
+    private static double DateParseRendering(string text)
     {
-        var strict = DateParse(text, DateParseDialect.Strict);
-        return double.IsNaN(strict) ? DateParse(text, DateParseDialect.BroilerVM) : strict;
+        var web = DateParse(text, DateParseDialect.Web);
+        return web.Equals(DateParse(text, DateParseDialect.BroilerVM)) ? web : double.NaN;
     }
 
     // [getFullYear(), getMonth(), getDate(), getHours(), getMinutes(), getSeconds(), getMilliseconds()].join(), its first count.

@@ -89,7 +89,7 @@ SINCE = 42              # the corpus revision that added the area
 EVAL_CODE = 43          # the corpus revision that added the eval-code refusals the probes of bundle sjl-15-001 asked for
 PROBE_INPUTS = 44       # the corpus revision that added the eval-code inputs of that bundle's probes V029, V030 and V046
 CLASS_CODE = 49         # the corpus revision that added class code's strictness
-CORPUS_REVISION = 50    # the corpus revision this generator writes: REVISIONS.md's last row
+CORPUS_REVISION = 51    # the corpus revision this generator writes: REVISIONS.md's last row
 GENERATOR = "generate_semantics_vectors.py"
 REFERENCE_VERSION = "v26.12.0"
 

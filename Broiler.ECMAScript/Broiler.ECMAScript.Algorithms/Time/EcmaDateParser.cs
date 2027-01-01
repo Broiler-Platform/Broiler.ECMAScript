@@ -5,7 +5,7 @@
 // --------------------
 // Relevant units:   18
 // Annotated:        18/18
-// Exempt:           5
+// Exempt:           6
 // Human-reviewed:   0/18
 // IP risk:          Low
 // Security risk:    High
@@ -23,7 +23,7 @@ namespace Broiler.ECMAScript.Time;
 /// Which strings <see cref="EcmaDateParser.Parse"/> reads beyond the Date Time String Format, which is the
 /// part of <c>Date.parse</c> (ECMA-262 21.4.3.2) the specification leaves to the implementation.
 /// </summary>
-// Hairs-AI:           Origin=AI; Spec=ECMA-262 21.4.3.2; IP=Low; Security=Low; Resources=1; Fingerprint=F8E05E
+// Hairs-AI:           Origin=AI; Spec=ECMA-262 21.4.3.2; IP=Low; Security=Low; Resources=1; Fingerprint=41399A
 // Hairs-Human:        PENDING
 public enum DateParseDialect
 {
@@ -41,6 +41,15 @@ public enum DateParseDialect
     /// with a year that may be written with a minus sign.
     /// </summary>
     BroilerVM = 1,
+
+    /// <summary>
+    /// What web pages rely on, as the browsers built on V8 read it: the format, with a fraction of any number of
+    /// digits, an offset without its colon and a day of up to 31 carried into the next month; and for every other
+    /// string a free reading of slash dates, unpadded dates, month names, clocks with <c>AM</c> or <c>PM</c>, and
+    /// offsets and the zone names of RFC 5322, in which a word that means nothing after a number is no date. An
+    /// engine's own renderings read back at every year, where V8's do not.
+    /// </summary>
+    Web = 2,
 }
 
 /// <summary>What a parse found: no date, a UTC time value, or a local time the caller converts with <c>UTC</c>.</summary>
@@ -71,7 +80,7 @@ public readonly record struct EcmaParsedDate(EcmaParsedKind Kind, double Value);
 /// <summary>
 /// The string reading of <c>Date.parse</c> and of the <c>Date</c> constructor with one String
 /// (ECMA-262 21.4.3.2 and 21.4.2.1): the Date Time String Format (21.4.1.32), and, in Broiler.VM's
-/// dialect, that engine's reading of other strings.
+/// dialect, that engine's reading of other strings, or, in the web's, the browsers' (<see cref="WebDateReader"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -98,12 +107,12 @@ public static class EcmaDateParser
     /// <param name="charge">The caller's meter, charged the text's length before it is read; <see langword="null"/> for none.</param>
     /// <returns>The kind of date found and its value.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The dialect is not one of the enumeration's.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 21.4.3.2; IP=Low; Security=High; Resources=2; Fingerprint=5C16E2
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 21.4.3.2; IP=Low; Security=High; Resources=2; Fingerprint=3403B4
     // Hairs-Falsified-If: the meter is charged other than the text's length before the first character is read, or charged for an empty text
     // Hairs-Human:        PENDING
     public static EcmaParsedDate Parse(ReadOnlySpan<char> text, DateParseDialect dialect, WorkCharge? charge = null)
     {
-        if (dialect is not (DateParseDialect.Strict or DateParseDialect.BroilerVM))
+        if (dialect is not (DateParseDialect.Strict or DateParseDialect.BroilerVM or DateParseDialect.Web))
             throw new ArgumentOutOfRangeException(nameof(dialect));
 
         if (charge is not null && text.Length > 0)
@@ -111,6 +120,9 @@ public static class EcmaDateParser
 
         if (dialect == DateParseDialect.Strict)
             return ReadFormat(text, strict: true);
+
+        if (dialect == DateParseDialect.Web)
+            return WebDateReader.Read(text);
 
         // Broiler.VM reads the format when the text starts with a sign or four digits, and the textual
         // forms otherwise; a text that starts like the format and is not one is not read again.

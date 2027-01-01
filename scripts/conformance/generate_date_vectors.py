@@ -45,10 +45,12 @@ from generate_number_vectors import js_string_literal, splitmix64, string_value 
 # adds the time-zone area (generate_time_zone_vectors.py), nor revision 22, which classifies its divergences, nor
 # revision 23, which retires them, nor revision 24, which adds the Temporal area (generate_temporal_vectors.py) and
 # widens the schema's provenance, nor revision 25, which classifies its differences, nor revision 26, which retires
-# them.
-CORPUS_REVISION = 50
+# them. Revision 50 is the Intl area's. Revision 51 adds the strings web pages write (WEB_TEXT_REVISION) and gives Broiler.VM's expectation of every
+# string outside the format, and `out`, the reading of the shared library's web dialect, which that engine moves to.
+CORPUS_REVISION = 51
 FIRST_REVISION = 14
 OUTSIDE_FORMAT_REVISION = 16
+WEB_TEXT_REVISION = 51
 GENERATOR = "ref:dateref@1"
 SPEC = "spec:es2026@0248456c"
 ENGINES = ("broiler-js", "broiler-vm")
@@ -569,6 +571,22 @@ def slash_dates() -> list[tuple[str, str]]:
     return out
 
 
+def web_slash_date(text: str) -> str:
+    """The web dialect's reading of N/N/N, as its local fields: the order is month, day, year, or year, month, day where
+    the first number can be no day; a year below 50 is this century's and one from 50 to 99 the last one's; a day past
+    its month's length is carried into the next month; and a month past 12 or a day past 31 is an invalid date."""
+    n1, n2, n3 = (int(part) for part in text.strip(" ").split("/"))
+    year, month, dday = (n3, n1, n2) if 1 <= n1 <= 31 else (n1, n2, n3)
+    if 0 <= year <= 99:
+        year += 2000 if year < 50 else 1900
+    if not (1 <= month <= 12 and 1 <= dday <= 31):
+        return "NaN,NaN,NaN,NaN,NaN"
+    past = dday - D.iso_days_in_month(year, month)
+    if past > 0:  # no month of 31 days comes here, so the next one is in the same year
+        month, dday = month + 1, past
+    return f"{year},{month - 1},{dday},0,0"
+
+
 def dialect(corpus: Corpus) -> None:
     for t in round_trip_values():
         for method, clause_id in (("toUTCString", "sec-date.prototype.toutcstring"),
@@ -591,22 +609,21 @@ def dialect(corpus: Corpus) -> None:
                 "note": ("Date.parse reads back the engine's own renderings (21.4.3.2); from 1884, where every zone "
                          "this corpus runs in has an offset of whole minutes"),
             })
-    invalid = "NaN,NaN,NaN,NaN,NaN"
     for text, js_reading in slash_dates():
+        web_reading = web_slash_date(text)
         corpus.add("dialect", "slash-date", {
             "op": "Date.parse, a numeric slash date",
             "in": f"str:{string_value(text)[4:]}",
-            "out": text_out(invalid),
+            "out": text_out(web_reading),
             "class": "impl-defined",
             "per-engine.broiler-js": text_out(js_reading),
-            "per-engine.broiler-vm": text_out(invalid),
+            "per-engine.broiler-vm": text_out(web_reading),
             "prov": prov("sec-date.parse"),
             "script": (f"var d = new Date({lit(text)}); "
                        "[d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()].join()"),
-            "note": ("outside the format, so implementation-defined; out is the strict dialect's answer. Broiler.JS "
-                     "reads it by its slash-date heuristic, which decision SJL-D-17 keeps (docs/roadmap/SharedLibraries.md, "
-                     "the Date area's record); Broiler.VM's dialect reads no slash and gives an invalid date, as "
-                     "JSD-0072 keeps it"),
+            "note": ("outside the format, so implementation-defined; out is the web dialect's answer, and Broiler.VM's. "
+                     "Broiler.JS reads it by its slash-date heuristic, which decision SJL-D-17 keeps "
+                     "(docs/roadmap/SharedLibraries.md, the Date area's record)"),
         })
 
 
@@ -618,46 +635,47 @@ def outside_format_strings() -> list[tuple[str, str, float, float]]:
     from either engine. Every string is read as UTC by whichever grammar reads it, so no expectation depends on
     the zone. NaN is an invalid date. Revision 17: Broiler.JS's reading is the one its cut-over, milestone SJL-6.5,
     commits it to, which reads the strict dialect, then its own grammar, then Broiler.VM's dialect; it changes for
-    the two strings its own grammar refuses, which Broiler.VM's dialect reads."""
+    the two strings its own grammar refuses, which Broiler.VM's dialect reads. Revision 51: Broiler.VM's reading, and
+    `out`, is the web dialect's."""
     nan = math.nan
     either = utc(1, 0, 1, 5, 30)  # 0001-01-01T00:00 at the offset -05:30
     year_zero = utc(0)
     return [
-        # A day past its month's length (correspondence row P5): Broiler.VM's dialect carries it into the next
-        # month, as MakeDay does; Broiler.JS's grammar refuses it, so since its cut-over Broiler.JS reads it the
-        # same way, through that dialect.
+        # A day past its month's length (correspondence row P5): the web dialect and Broiler.VM's carry it into the
+        # next month, as MakeDay does; Broiler.JS's grammar refuses it, so since its cut-over Broiler.JS reads it
+        # the same way, through the latter.
         ("0000-02-30T00:00Z", "a day past its month's length (P5)", utc(0, 1, 30), utc(0, 1, 30)),
-        # A fraction of other than three digits (P4): Broiler.JS's grammar reads it; Broiler.VM's dialect refuses it.
+        # A fraction of other than three digits (P4): both read one of any length but none, which Broiler.JS's reads too.
         # Each kind is written as the classifier of bundle sjl-6-001 named it (deleted 2026-12-27).
         ("0001-01-01T00:00:00.-05:30", "a fraction of 0 digits (P4)", either, nan),
-        ("0000T00:00:00.0Z", "a fraction of 1 digits (P4)", year_zero, nan),
-        ("0000T00:00:00.00Z", "a fraction of 2 digits (P4)", year_zero, nan),
-        ("0000T00:00:00.0000Z", "a fraction of 4 digits (P4)", year_zero, nan),
-        ("0000T00:00:00.000000000Z", "a fraction of 9 digits (P4)", year_zero, nan),
-        # The separator and the offset (P6): Broiler.JS's grammar reads a lower-case t, a space for the T and an
-        # offset without its colon; Broiler.VM's dialect refuses each.
-        ("0001-01-01t00:00-05:30", "a lower-case t (P6)", either, nan),
-        ("0001-01-01 00:00-05:30", "a space for the T", either, nan),
-        ("0001-01-01T00:00-0530", "an offset without its colon (P6)", either, nan),
+        ("0000T00:00:00.0Z", "a fraction of 1 digits (P4)", year_zero, year_zero),
+        ("0000T00:00:00.00Z", "a fraction of 2 digits (P4)", year_zero, year_zero),
+        ("0000T00:00:00.0000Z", "a fraction of 4 digits (P4)", year_zero, year_zero),
+        ("0000T00:00:00.000000000Z", "a fraction of 9 digits (P4)", year_zero, year_zero),
+        # The separator and the offset (P6): both read a lower-case t, a space for the T and an offset without its
+        # colon. With the space it is no longer the format, where the web dialect reads the year 1 as 2001.
+        ("0001-01-01t00:00-05:30", "a lower-case t (P6)", either, either),
+        ("0001-01-01 00:00-05:30", "a space for the T", either, utc(2001, 0, 1, 5, 30)),
+        ("0001-01-01T00:00-0530", "an offset without its colon (P6)", either, either),
         # A signed year outside the renderings (P9's reading): Broiler.VM's dialect reads toString's shape with
         # the year -5 written unpadded, which no rendering writes; Broiler.JS's grammar refuses it, so since its
-        # cut-over Broiler.JS reads it through that dialect.
+        # cut-over Broiler.JS reads it through that dialect. The web dialect reads a sign in a rendering's year alone.
         ("Thu Jan 01 -5 00:00:00 GMT+0000 (Coordinated Universal Time)", "a signed year outside the renderings (P9's reading)",
-         utc(-5), utc(-5)),
+         utc(-5), nan),
     ]
 
 
 def outside_format(corpus: Corpus) -> None:
-    note = ("outside the format, so implementation-defined; out is the strict dialect's answer. Broiler.JS's expectation "
+    note = ("outside the format, so implementation-defined; out is the web dialect's answer (EcmaDateParser, "
+            "DateParseDialect.Web), and Broiler.VM's since it reads by that one (correction JSC-367). Broiler.JS's expectation "
             "is its reading since its cut-over, milestone SJL-6.5, which reads the strict dialect, then its own grammar, "
-            "then Broiler.VM's dialect, as JSD-0072 orders them. Broiler.VM's is its dialect's reading as "
-            "Broiler.ECMAScript.Algorithms ports it (EcmaDateParser, DateParseDialect.BroilerVM), which its cut-over, "
-            "milestone SJL-6.4, adopts. The kind is one bundle sjl-6-001's reference-arm comparison classified (b): ")
+            "then Broiler.VM's dialect, as JSD-0072 orders them. "
+            "The kind is one bundle sjl-6-001's reference-arm comparison classified (b): ")
     for text, kind, js_reading, vm_reading in outside_format_strings():
         corpus.add("dialect", "outside-format", {
             "op": "Date.parse, a string outside the format",
             "in": f"str:{string_value(text)[4:]}",
-            "out": number_out(math.nan),
+            "out": number_out(vm_reading),
             "class": "impl-defined",
             "per-engine.broiler-js": number_out(js_reading),
             "per-engine.broiler-vm": number_out(vm_reading),
@@ -665,22 +683,92 @@ def outside_format(corpus: Corpus) -> None:
             "script": f"Date.parse({lit(text)})",
             "note": note + kind,
         }, since=OUTSIDE_FORMAT_REVISION)
-    # A leading or trailing space: Broiler.JS's grammar reads a date-only form with one as local midnight, so the
-    # vector reads the local fields back, which are the same in every zone; Broiler.VM's dialect refuses it.
-    invalid = "NaN,NaN,NaN,NaN,NaN"
+    # A leading or trailing space: both read a date-only form with one as local midnight, so the vector reads the
+    # local fields back, which are the same in every zone.
     for text in (" 2000-01-28", "2000-01-28 "):
         corpus.add("dialect", "outside-format", {
             "op": "Date.parse, a string outside the format, its local fields",
             "in": f"str:{string_value(text)[4:]}",
-            "out": text_out(invalid),
+            "out": text_out("2000,0,28,0,0"),
             "class": "impl-defined",
             "per-engine.broiler-js": text_out("2000,0,28,0,0"),
-            "per-engine.broiler-vm": text_out(invalid),
+            "per-engine.broiler-vm": text_out("2000,0,28,0,0"),
             "prov": prov("sec-date.parse"),
             "script": (f"var d = new Date({lit(text)}); "
                        "[d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()].join()"),
             "note": note + "a leading or trailing space",
         }, since=OUTSIDE_FORMAT_REVISION)
+
+
+def web_texts() -> tuple[list[tuple[str, str, float, float | None]], list[tuple[str, str, str, str | None]]]:
+    """Corpus revision 51: strings as web pages, mail and servers write them, each with the web dialect's reading and,
+    where its own differs, Broiler.JS's. The first list holds strings every reading of which names its zone or is no
+    date, by their time values; the second the others, by their local fields, which are the same in every zone. Each
+    reading is computed here from the dialect's description. No string is here that Broiler.JS's grammar reads by its
+    host's culture (decision SJL-D-17), such as "1/2/2020, 1:30:00 PM", or by the day it is, such as "12:00:00Z"."""
+    nan = math.nan
+    timed = [
+        ("Fri, 01 Jan 2027 12:00:00 -0500", "mail's date", utc(2027, 0, 1, 17), None),
+        ("Fri, 01 Jan 2027 12:00:00 +01:00", "an offset with its colon after a clock", utc(2027, 0, 1, 11), None),
+        ("Fri, 01 Jan 2027 12:00:00Z", "a Z joined to the clock", utc(2027, 0, 1, 12), None),
+        ("Fri, 01 Jan 2027 12:00:00 GMT +0100", "a blank between GMT and its offset", utc(2027, 0, 1, 11),
+         utc(2027, 0, 1, 12)),
+        ("2020-01-02 10:20:30Z", "a space for the T, with a Z", utc(2020, 0, 2, 10, 20, 30), None),
+        ("2020-01-02 10:20:30 +01:00", "a space for the T and one before the offset", utc(2020, 0, 2, 9, 20, 30), None),
+        ("2020-01-02T10:20:30+0100", "an offset without its colon", utc(2020, 0, 2, 9, 20, 30), None),
+        ("Dec 25, 1995 1:30 PM GMT", "PM before a zone", utc(1995, 11, 25, 13, 30), None),
+        ("Dec 25, 1995 12:30 AM GMT", "12 AM is the day's first hour", utc(1995, 11, 25, 0, 30), None),
+        ("Dec 25, 1995 13:30 PM GMT", "no hour past 12 is PM", nan, utc(1995, 11, 25, 13, 30)),
+        ("nonsense", "no number", nan, None),
+    ]
+    local = [
+        ("Dec 25, 1995 1:30 PM", "PM", "1995,11,25,13,30", None),
+        ("Dec 25, 1995 12:30 AM", "AM", "1995,11,25,0,30", None),
+        ("2020/01/02 10:20", "a slash date with a clock", "2020,0,2,10,20", None),
+        ("2020-1-2", "a date of the format's shape without its zeros", "2020,0,2,0,0", None),
+        ("2020-01-02 10:20:30", "a space for the T, and no zone", "2020,0,2,10,20", None),
+        ("2 January 2020 10:20", "a month written out", "2020,0,2,10,20", None),
+        ("January 2020", "a month and a year", "2020,0,1,0,0", None),
+        ("5 Jan 49", "a year of two digits, this century's", "2049,0,5,0,0", None),
+        ("5 Jan 50", "a year of two digits, the last century's", "1950,0,5,0,0", None),
+        ("Jan 1 2027 12:00:00 CET", "a zone's name more than one zone has", "NaN,NaN,NaN,NaN,NaN", "2027,0,1,12,0"),
+        ("Jan 1 2027 12:00:00 tomorrow", "a word that means nothing after a number", "NaN,NaN,NaN,NaN,NaN",
+         "2027,0,1,12,0"),
+    ]
+    return timed, local
+
+
+def web_text(corpus: Corpus) -> None:
+    note = ("outside the format, so implementation-defined; out is the web dialect's answer (EcmaDateParser, "
+            "DateParseDialect.Web), which is V8's, and Broiler.VM's since it reads by that one (correction JSC-367). Broiler.JS's "
+            "is its own grammar's, or, for what that refuses, Broiler.VM's dialect's (decision SJL-D-17): ")
+    timed, local = web_texts()
+    for text, kind, reading, js_reading in timed:
+        corpus.add("dialect", "web-text", {
+            "op": "Date.parse, a string outside the format",
+            "in": f"str:{string_value(text)[4:]}",
+            "out": number_out(reading),
+            "class": "impl-defined",
+            "per-engine.broiler-js": number_out(reading if js_reading is None else js_reading),
+            "per-engine.broiler-vm": number_out(reading),
+            "prov": prov("sec-date.parse"),
+            "script": f"Date.parse({lit(text)})",
+            "note": note + kind,
+        }, since=WEB_TEXT_REVISION)
+    for text, kind, fields, js_fields in local:
+        corpus.add("dialect", "web-text", {
+            "op": "Date.parse, a string outside the format, its local fields",
+            "in": f"str:{string_value(text)[4:]}",
+            "out": text_out(fields),
+            "class": "impl-defined",
+            "per-engine.broiler-js": text_out(fields if js_fields is None else js_fields),
+            "per-engine.broiler-vm": text_out(fields),
+            "prov": prov("sec-date.parse"),
+            "script": (f"var d = new Date({lit(text)}); "
+                       "[d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()].join()"),
+            "note": note + kind,
+        }, since=WEB_TEXT_REVISION)
+
 
 # --------------------------------------------------------------------------------------------------
 # The renderings.
@@ -904,6 +992,7 @@ def main(argv: list[str] | None = None) -> int:
     local_time(corpus)
     civil(corpus)
     outside_format(corpus)
+    web_text(corpus)
     corpus.classify(DIVERGENCES)
     corpus.write(arguments.out)
     total = sum(len(records) for records in corpus.files.values())

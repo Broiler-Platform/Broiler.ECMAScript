@@ -850,6 +850,7 @@ Broiler.ECMAScript.Time.CalendarYears.MaxYearMagnitude field static const System
 Broiler.ECMAScript.Time.DateParseDialect enum
 Broiler.ECMAScript.Time.DateParseDialect.BroilerVM = 1
 Broiler.ECMAScript.Time.DateParseDialect.Strict = 0
+Broiler.ECMAScript.Time.DateParseDialect.Web = 2
 Broiler.ECMAScript.Time.DateParseDialect.value__ field System.Int32
 Broiler.ECMAScript.Time.Disambiguation enum
 Broiler.ECMAScript.Time.Disambiguation.Compatible = 0
