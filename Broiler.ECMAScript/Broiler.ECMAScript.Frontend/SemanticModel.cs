@@ -3,15 +3,15 @@
 //
 // HAIRS Code Assurance
 // --------------------
-// Relevant units:   36
-// Annotated:        36/36
-// Exempt:           110
-// Human-reviewed:   0/36
+// Relevant units:   37
+// Annotated:        37/37
+// Exempt:           109
+// Human-reviewed:   0/37
 // IP risk:          Low
 // Security risk:    Medium
 // Criteria:         0/0
 // Resource impact:  1/10 max
-// Unverified:       36
+// Unverified:       37
 //
 // GENERATED - DO NOT EDIT MANUALLY
 
@@ -196,8 +196,8 @@ public enum FunctionKind
 // Hairs-Human:        PENDING
 public sealed class SemanticModel
 {
-    private readonly Dictionary<SyntaxNode, Scope> scopeOf;
-    private readonly Dictionary<Scope, Scope?> parentOf;
+    // The object the walk set in each of the model's scopes, by which the model tells them, and its tree's nodes, from others.
+    private readonly object identity;
     private readonly Dictionary<SyntaxNode, Declaration> declarationOf;
     private readonly Dictionary<SyntaxNode, FunctionFacts> factsOf;
     private readonly Dictionary<SyntaxNode, LabelTarget> targetOf;
@@ -212,13 +212,12 @@ public sealed class SemanticModel
     private readonly Dictionary<SyntaxNode, IReadOnlyList<string>> freeNamesOf;
     private readonly Dictionary<SyntaxNode, IReadOnlyList<Declaration>> capturedOf;
 
-    // Hairs-AI:           Origin=AI; Spec=JSD-0080 semantic model design; IP=Low; Security=Low; Resources=1; Fingerprint=A28072
+    // Hairs-AI:           Origin=AI; Spec=JSD-0080 semantic model design; IP=Low; Security=Low; Resources=1; Fingerprint=C0B915
     // Hairs-Human:        PENDING
     internal SemanticModel(
         IReadOnlyList<Scope> scopes,
         IReadOnlyList<FunctionFacts> functions,
-        Dictionary<SyntaxNode, Scope> scopeOf,
-        Dictionary<Scope, Scope?> parentOf,
+        object identity,
         Dictionary<SyntaxNode, Declaration> declarationOf,
         Dictionary<SyntaxNode, FunctionFacts> factsOf,
         Dictionary<SyntaxNode, LabelTarget> targetOf,
@@ -237,8 +236,7 @@ public sealed class SemanticModel
     {
         Scopes = scopes;
         Functions = functions;
-        this.scopeOf = scopeOf;
-        this.parentOf = parentOf;
+        this.identity = identity;
         this.declarationOf = declarationOf;
         this.factsOf = factsOf;
         this.targetOf = targetOf;
@@ -294,12 +292,12 @@ public sealed class SemanticModel
     /// <returns>The scope.</returns>
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records, s9.4 execution contexts LexicalEnvironment, JSD-0080 ScopeOf; IP=Low; Security=Medium; Resources=1; Fingerprint=F2F8A3
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records, s9.4 execution contexts LexicalEnvironment, JSD-0080 ScopeOf; IP=Low; Security=Medium; Resources=1; Fingerprint=A7B065
     // Hairs-Human:        PENDING
     public Scope ScopeOf(SyntaxNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (!scopeOf.TryGetValue(node, out var scope))
+        if (node.ModelScope is not { } scope || !ReferenceEquals(scope.ModelIdentity, identity))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(node));
         return scope;
     }
@@ -316,15 +314,20 @@ public sealed class SemanticModel
     /// <returns>The parent scope, or null.</returns>
     /// <exception cref="ArgumentNullException">The scope is null.</exception>
     /// <exception cref="ArgumentException">The scope is not one of the model's.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1.1 environment record OuterEnv, JSD-0080 scope parents; IP=Low; Security=Medium; Resources=1; Fingerprint=D9C86C
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1.1 environment record OuterEnv, JSD-0080 scope parents; IP=Low; Security=Medium; Resources=1; Fingerprint=1887F8
     // Hairs-Human:        PENDING
     public Scope? ParentOf(Scope scope)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        if (!parentOf.TryGetValue(scope, out var parent))
+        if (!ReferenceEquals(scope.ModelIdentity, identity))
             throw new ArgumentException("The scope is not one of the semantic model's.", nameof(scope));
-        return parent;
+        return scope.ModelParent;
     }
+
+    /// <summary>Whether a node is in the model's tree: the walk recorded its scope, and the scope is the model's.</summary>
+    // Hairs-AI:           Origin=AI; Spec=JSD-0080 semantic model design; IP=Low; Security=Low; Resources=0; Fingerprint=7855F1
+    // Hairs-Human:        PENDING
+    private bool Holds(SyntaxNode node) => node.ModelScope is { } scope && ReferenceEquals(scope.ModelIdentity, identity);
 
     /// <summary>
     /// The declaration a node makes (ECMA-262 clause 8.2.1 BoundNames; JSD-0080: "each binding identifier's declaration"):
@@ -340,12 +343,12 @@ public sealed class SemanticModel
     /// <returns>The declaration, or null.</returns>
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s8.2.1 BoundNames, JSD-0080 DeclarationOf; IP=Low; Security=Medium; Resources=1; Fingerprint=6E8D5A
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s8.2.1 BoundNames, JSD-0080 DeclarationOf; IP=Low; Security=Medium; Resources=1; Fingerprint=01ECE8
     // Hairs-Human:        PENDING
     public Declaration? DeclarationOf(SyntaxNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (!scopeOf.ContainsKey(node))
+        if (!Holds(node))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(node));
         return declarationOf.TryGetValue(node, out var declaration) ? declaration : null;
     }
@@ -359,12 +362,12 @@ public sealed class SemanticModel
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree, or is a node of it that has no facts: none of those four.</exception>
     /// <remarks>ECMA-262 at the pinned edition, clauses "ECMAScript Function Objects" and "FunctionDeclarationInstantiation". <i>(Added 2026-11-27, at SJL-15.2 stage 8.)</i></remarks>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s10.2 function objects, s15.7 class elements, JSD-0080 FactsOf; IP=Low; Security=Medium; Resources=1; Fingerprint=6D55B3
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s10.2 function objects, s15.7 class elements, JSD-0080 FactsOf; IP=Low; Security=Medium; Resources=1; Fingerprint=DD7A9D
     // Hairs-Human:        PENDING
     public FunctionFacts FactsOf(SyntaxNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (!scopeOf.ContainsKey(node))
+        if (!Holds(node))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(node));
         if (!factsOf.TryGetValue(node, out var facts))
             throw new ArgumentException("The node is not a program, a function, a static block or an initialised field.", nameof(node));
@@ -384,12 +387,12 @@ public sealed class SemanticModel
     /// <returns>Its target, with the target statement's own label set.</returns>
     /// <exception cref="ArgumentNullException">The jump is null.</exception>
     /// <exception cref="ArgumentException">The jump is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s14.9.1 BreakStatement early errors, ContainsUndefinedBreakTarget, LabelledEvaluation, JSD-0080 jump targets; IP=Low; Security=Medium; Resources=1; Fingerprint=AAC5E3
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s14.9.1 BreakStatement early errors, ContainsUndefinedBreakTarget, LabelledEvaluation, JSD-0080 jump targets; IP=Low; Security=Medium; Resources=1; Fingerprint=C89E41
     // Hairs-Human:        PENDING
     public LabelTarget TargetOf(BreakStatement jump)
     {
         ArgumentNullException.ThrowIfNull(jump);
-        if (!scopeOf.ContainsKey(jump))
+        if (!Holds(jump))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(jump));
         return targetOf[jump];
     }
@@ -407,12 +410,12 @@ public sealed class SemanticModel
     /// <returns>Its target, an iteration statement with its own label set.</returns>
     /// <exception cref="ArgumentNullException">The jump is null.</exception>
     /// <exception cref="ArgumentException">The jump is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s14.8.1 ContinueStatement early errors, ContainsUndefinedContinueTarget, LabelledEvaluation, JSD-0080 jump targets; IP=Low; Security=Medium; Resources=1; Fingerprint=4CCEB2
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s14.8.1 ContinueStatement early errors, ContainsUndefinedContinueTarget, LabelledEvaluation, JSD-0080 jump targets; IP=Low; Security=Medium; Resources=1; Fingerprint=2B6D07
     // Hairs-Human:        PENDING
     public LabelTarget TargetOf(ContinueStatement jump)
     {
         ArgumentNullException.ThrowIfNull(jump);
-        if (!scopeOf.ContainsKey(jump))
+        if (!Holds(jump))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(jump));
         return targetOf[jump];
     }
@@ -427,12 +430,12 @@ public sealed class SemanticModel
     /// <returns>Its private environment.</returns>
     /// <exception cref="ArgumentNullException">The class is null.</exception>
     /// <exception cref="ArgumentException">The class is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 PrivateEnvironment Records, s15.7.14 ClassDefinitionEvaluation, PrivateBoundIdentifiers, JSD-0080 private names; IP=Low; Security=Medium; Resources=1; Fingerprint=F1416F
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 PrivateEnvironment Records, s15.7.14 ClassDefinitionEvaluation, PrivateBoundIdentifiers, JSD-0080 private names; IP=Low; Security=Medium; Resources=1; Fingerprint=89E3F5
     // Hairs-Human:        PENDING
     public PrivateEnvironment PrivateEnvironmentOf(ClassNode @class)
     {
         ArgumentNullException.ThrowIfNull(@class);
-        if (!scopeOf.ContainsKey(@class))
+        if (!Holds(@class))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(@class));
         return privateEnvironmentOf[@class];
     }
@@ -455,12 +458,12 @@ public sealed class SemanticModel
     /// <returns>Its binding, or null.</returns>
     /// <exception cref="ArgumentNullException">The name is null.</exception>
     /// <exception cref="ArgumentException">The name is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolvePrivateIdentifier, AllPrivateIdentifiersValid, JSD-0080 private names; IP=Low; Security=Medium; Resources=1; Fingerprint=326814
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolvePrivateIdentifier, AllPrivateIdentifiersValid, JSD-0080 private names; IP=Low; Security=Medium; Resources=1; Fingerprint=D966FD
     // Hairs-Human:        PENDING
     public PrivateNameBinding? Resolve(PrivateIdentifier name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        if (!scopeOf.ContainsKey(name))
+        if (!Holds(name))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(name));
         return privateOf.TryGetValue(name, out var binding) ? binding : null;
     }
@@ -497,12 +500,12 @@ public sealed class SemanticModel
     /// <returns>Its resolution, never null.</returns>
     /// <exception cref="ArgumentNullException">The reference is null.</exception>
     /// <exception cref="ArgumentException">The reference is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, s14.11.2 with statement, s19.2.1.1 PerformEval, JSD-0080 reference resolution; IP=Low; Security=Medium; Resources=1; Fingerprint=95618E
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding GetIdentifierReference, s14.11.2 with statement, s19.2.1.1 PerformEval, JSD-0080 reference resolution; IP=Low; Security=Medium; Resources=1; Fingerprint=2A2C49
     // Hairs-Human:        PENDING
     public Resolution Resolve(Identifier reference)
     {
         ArgumentNullException.ThrowIfNull(reference);
-        if (!scopeOf.ContainsKey(reference))
+        if (!Holds(reference))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(reference));
         return resolutionOf[reference];
     }
@@ -526,12 +529,12 @@ public sealed class SemanticModel
     /// <returns>Its resolution, never null.</returns>
     /// <exception cref="ArgumentNullException">The binding is null.</exception>
     /// <exception cref="ArgumentException">The binding is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding, VariableDeclaration evaluation, ForIn/OfBodyEvaluation, Annex B.3.4, JSD-0080 reference resolution; IP=Low; Security=Medium; Resources=1; Fingerprint=9BAE93
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 ResolveBinding, VariableDeclaration evaluation, ForIn/OfBodyEvaluation, Annex B.3.4, JSD-0080 reference resolution; IP=Low; Security=Medium; Resources=1; Fingerprint=8B9AAB
     // Hairs-Human:        PENDING
     public Resolution Resolve(BindingIdentifier binding)
     {
         ArgumentNullException.ThrowIfNull(binding);
-        if (!scopeOf.ContainsKey(binding))
+        if (!Holds(binding))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(binding));
         return resolutionOf[binding];
     }
@@ -547,12 +550,12 @@ public sealed class SemanticModel
     /// <returns>Its environment facts.</returns>
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree, or is a node of it that has no facts: none of those four.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s10.2.11 FunctionDeclarationInstantiation steps 15-22, s19.2.1.1 PerformEval, s14.11.2 with statement, JSD-0080 per-function facts; IP=Low; Security=Medium; Resources=1; Fingerprint=863083
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s10.2.11 FunctionDeclarationInstantiation steps 15-22, s19.2.1.1 PerformEval, s14.11.2 with statement, JSD-0080 per-function facts; IP=Low; Security=Medium; Resources=1; Fingerprint=BE2F8C
     // Hairs-Human:        PENDING
     public EnvironmentFacts EnvironmentOf(SyntaxNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (!scopeOf.ContainsKey(node))
+        if (!Holds(node))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(node));
         if (!environmentOf.TryGetValue(node, out var facts))
             throw new ArgumentException("The node is not a program, a function, a static block or an initialised field.", nameof(node));
@@ -648,12 +651,12 @@ public sealed class SemanticModel
     /// <returns>The declaration that names the binding the block function's evaluation sets, or null.</returns>
     /// <exception cref="ArgumentNullException">The declaration is null.</exception>
     /// <exception cref="ArgumentException">The declaration's <see cref="Declaration.Node"/> is not in the model's tree, so that a declaration of another tree is refused: a node belongs to one tree, and a declaration's constructor is internal.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 Annex B.3.2 block-level function declarations web legacy compatibility, s10.2.11 FunctionDeclarationInstantiation step 32.a, GlobalDeclarationInstantiation step 12, EvalDeclarationInstantiation step 13, JSD-0080 Annex B aliases; IP=Low; Security=Medium; Resources=1; Fingerprint=ABC107
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 Annex B.3.2 block-level function declarations web legacy compatibility, s10.2.11 FunctionDeclarationInstantiation step 32.a, GlobalDeclarationInstantiation step 12, EvalDeclarationInstantiation step 13, JSD-0080 Annex B aliases; IP=Low; Security=Medium; Resources=1; Fingerprint=1F7F10
     // Hairs-Human:        PENDING
     public Declaration? AnnexBAlias(Declaration declaration)
     {
         ArgumentNullException.ThrowIfNull(declaration);
-        if (!scopeOf.ContainsKey(declaration.Node))
+        if (!Holds(declaration.Node))
             throw new ArgumentException("The declaration is not of the semantic model's tree.", nameof(declaration));
         return annexBAliasOf.TryGetValue(declaration, out var alias) ? alias : null;
     }
@@ -712,12 +715,12 @@ public sealed class SemanticModel
     /// <returns>The records, innermost first, or null where the call is in sloppy eval code whose request gives no caller's records.</returns>
     /// <exception cref="ArgumentNullException">The call is null.</exception>
     /// <exception cref="ArgumentException">The call is not in the model's tree, or is a call of it that is not a direct-eval candidate.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s19.2.1.1 PerformEval steps 16-18, s10.2.11 FunctionDeclarationInstantiation steps 19-32, s19.2.1.3 EvalDeclarationInstantiation step 3.d, JSD-0080 inherited context; IP=Low; Security=Medium; Resources=1; Fingerprint=80DE53
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s19.2.1.1 PerformEval steps 16-18, s10.2.11 FunctionDeclarationInstantiation steps 19-32, s19.2.1.3 EvalDeclarationInstantiation step 3.d, JSD-0080 inherited context; IP=Low; Security=Medium; Resources=1; Fingerprint=C2BB84
     // Hairs-Human:        PENDING
     public IReadOnlyList<CallerScope>? CallerScopesOf(CallExpression call)
     {
         ArgumentNullException.ThrowIfNull(call);
-        if (!scopeOf.ContainsKey(call))
+        if (!Holds(call))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(call));
         if (!callerScopesOf.TryGetValue(call, out var scopes))
             throw new ArgumentException("The call is not a direct-eval candidate.", nameof(call));
@@ -782,12 +785,12 @@ public sealed class SemanticModel
     /// <returns>The name, or null.</returns>
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 NamedEvaluation IsAnonymousFunctionDefinition SetFunctionName, JSD-0080 named-evaluation names; IP=Low; Security=Medium; Resources=1; Fingerprint=F233B1
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 NamedEvaluation IsAnonymousFunctionDefinition SetFunctionName, JSD-0080 named-evaluation names; IP=Low; Security=Medium; Resources=1; Fingerprint=305A62
     // Hairs-Human:        PENDING
     public string? NamedEvaluationName(SyntaxNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (!scopeOf.ContainsKey(node))
+        if (!Holds(node))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(node));
         return namedEvaluationNameOf.TryGetValue(node, out var name) ? name : null;
     }
@@ -808,12 +811,12 @@ public sealed class SemanticModel
     /// <returns>The key, or null.</returns>
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 NamedEvaluation SetFunctionName PropertyDefinitionEvaluation ClassFieldDefinitionEvaluation, JSD-0080 named-evaluation names; IP=Low; Security=Medium; Resources=1; Fingerprint=FE39C8
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 NamedEvaluation SetFunctionName PropertyDefinitionEvaluation ClassFieldDefinitionEvaluation, JSD-0080 named-evaluation names; IP=Low; Security=Medium; Resources=1; Fingerprint=06C8D4
     // Hairs-Human:        PENDING
     public ComputedPropertyName? NamedEvaluationKey(SyntaxNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (!scopeOf.ContainsKey(node))
+        if (!Holds(node))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(node));
         return namedEvaluationKeyOf.TryGetValue(node, out var key) ? key : null;
     }
@@ -864,12 +867,12 @@ public sealed class SemanticModel
     /// <returns>Its free names, empty where it has none.</returns>
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree, or is a node of it that has no facts: none of those four.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records OuterEnv, OrdinaryFunctionCreate Environment, ResolveBinding, JSD-0080 free names and captures; IP=Low; Security=Medium; Resources=1; Fingerprint=DB7149
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records OuterEnv, OrdinaryFunctionCreate Environment, ResolveBinding, JSD-0080 free names and captures; IP=Low; Security=Medium; Resources=1; Fingerprint=D08E8C
     // Hairs-Human:        PENDING
     public IReadOnlyList<string> FreeNames(SyntaxNode function)
     {
         ArgumentNullException.ThrowIfNull(function);
-        if (!scopeOf.ContainsKey(function))
+        if (!Holds(function))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(function));
         if (!freeNamesOf.TryGetValue(function, out var names))
             throw new ArgumentException("The node is not a program, a function, a static block or an initialised field.", nameof(function));
@@ -900,12 +903,12 @@ public sealed class SemanticModel
     /// <returns>Its captured declarations, empty where it has none.</returns>
     /// <exception cref="ArgumentNullException">The node is null.</exception>
     /// <exception cref="ArgumentException">The node is not in the model's tree, or is a node of it that has no facts: none of those four.</exception>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records OuterEnv, OrdinaryFunctionCreate Environment, ResolveBinding, JSD-0080 free names and captures; IP=Low; Security=Medium; Resources=1; Fingerprint=67C779
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s9.1 environment records OuterEnv, OrdinaryFunctionCreate Environment, ResolveBinding, JSD-0080 free names and captures; IP=Low; Security=Medium; Resources=1; Fingerprint=B8FFB0
     // Hairs-Human:        PENDING
     public IReadOnlyList<Declaration> Captured(SyntaxNode function)
     {
         ArgumentNullException.ThrowIfNull(function);
-        if (!scopeOf.ContainsKey(function))
+        if (!Holds(function))
             throw new ArgumentException("The node is not in the semantic model's tree.", nameof(function));
         if (!capturedOf.TryGetValue(function, out var declarations))
             throw new ArgumentException("The node is not a program, a function, a static block or an initialised field.", nameof(function));

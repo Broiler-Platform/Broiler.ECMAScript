@@ -5,7 +5,7 @@ GENERATED - DO NOT EDIT MANUALLY. Regenerate with
 `CODE-ASSURANCE.md`, `hairs.manifest.json` and every generated source header from the
 product tree.
 
-> **Status: PENDING.** Human-reviewed: 0 of 3156 relevant units. `dotnet tool run hairs -- assurance check --root Broiler.ECMAScript --release`
+> **Status: PENDING.** Human-reviewed: 0 of 3158 relevant units. `dotnet tool run hairs -- assurance check --root Broiler.ECMAScript --release`
 > fails while any relevant unit is without a decision bound to its current fingerprint.
 
 ## 1. How To Use This File
@@ -50,12 +50,12 @@ did, which is the narrower and the more useful of the two.
 | Metric | Value |
 |---|---:|
 | Files scanned | 171 |
-| Code units | 4995 |
-| Relevant | 3156 |
-| Exempt | 1839 |
-| Assessed | 3156 of 3156 (100%) |
-| Human reviewed | 0 of 3156 (0%) |
-| Unverified | 3156 |
+| Code units | 4998 |
+| Relevant | 3158 |
+| Exempt | 1840 |
+| Assessed | 3158 of 3158 (100%) |
+| Human reviewed | 0 of 3158 (0%) |
+| Unverified | 3158 |
 | Aliases naming a decision | 0 |
 
 ## 4. Review States
@@ -67,11 +67,11 @@ annotations and the current fingerprints; nothing stores them.
 |---|---:|
 | NEW | 0 |
 | AI_ASSESSED | 0 |
-| HUMAN_PENDING | 3156 |
+| HUMAN_PENDING | 3158 |
 | HUMAN_APPROVED_PENDING_FINGERPRINT | 0 |
 | VERIFIED | 0 |
 | STALE | 0 |
-| EXEMPT | 1839 |
+| EXEMPT | 1840 |
 
 ## 5. Aliases In The Tree
 
@@ -168,8 +168,8 @@ relevant units in a state that blocks a release.
 | `Broiler.ECMAScript.Conformance/VectorRun.cs` | 17 | 12 | 5 | 12 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Conformance/VectorValidator.cs` | 25 | 21 | 4 | 21 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/CallerScope.cs` | 4 | 3 | 1 | 3 | Low | Medium | 0/0 |
-| `Broiler.ECMAScript.Frontend/DeclarationTables.cs` | 59 | 8 | 51 | 8 | Low | Low | 0/0 |
-| `Broiler.ECMAScript.Frontend/DeclarationsWalk.cs` | 235 | 149 | 86 | 149 | Low | Medium | 0/0 |
+| `Broiler.ECMAScript.Frontend/DeclarationTables.cs` | 61 | 8 | 53 | 8 | Low | Low | 0/0 |
+| `Broiler.ECMAScript.Frontend/DeclarationsWalk.cs` | 235 | 150 | 85 | 150 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Frontend/IRegularExpressionValidator.cs` | 17 | 7 | 10 | 7 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Frontend/InheritedContext.cs` | 12 | 5 | 7 | 5 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Frontend/ParseGoal.cs` | 11 | 2 | 9 | 2 | Low | Low | 0/0 |
@@ -183,7 +183,7 @@ relevant units in a state that blocks a release.
 | `Broiler.ECMAScript.Frontend/Parser.cs` | 77 | 42 | 35 | 42 | Low | High | 6/6 |
 | `Broiler.ECMAScript.Frontend/ProposalFlags.cs` | 11 | 2 | 9 | 2 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/Rows.cs` | 212 | 212 | 0 | 212 | Low | Low | 0/0 |
-| `Broiler.ECMAScript.Frontend/SemanticModel.cs` | 146 | 36 | 110 | 36 | Low | Medium | 0/0 |
+| `Broiler.ECMAScript.Frontend/SemanticModel.cs` | 146 | 37 | 109 | 37 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Frontend/SemanticRows.cs` | 55 | 55 | 0 | 55 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/SourceText.cs` | 7 | 2 | 5 | 2 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/SyntaxDiagnostic.cs` | 20 | 7 | 13 | 7 | Low | Low | 0/0 |
@@ -193,7 +193,7 @@ relevant units in a state that blocks a release.
 | `Broiler.ECMAScript.Frontend/SyntaxTree.Modules.cs` | 46 | 21 | 25 | 21 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/SyntaxTree.Patterns.cs` | 36 | 23 | 13 | 23 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/SyntaxTree.Statements.cs` | 124 | 75 | 49 | 75 | Low | Low | 0/0 |
-| `Broiler.ECMAScript.Frontend/SyntaxTree.cs` | 103 | 11 | 92 | 11 | Low | Low | 0/0 |
+| `Broiler.ECMAScript.Frontend/SyntaxTree.cs` | 104 | 11 | 93 | 11 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/Token.cs` | 82 | 8 | 74 | 8 | Low | Medium | 0/0 |
 | `Broiler.ECMAScript.Frontend/TokenKind.cs` | 88 | 3 | 85 | 3 | Low | Low | 0/0 |
 | `Broiler.ECMAScript.Frontend/Tokenizer.cs` | 77 | 57 | 20 | 57 | Low | High | 15/15 |
@@ -758,5 +758,5 @@ An assessment is a comment, so changing one moves no fingerprint anywhere, and n
 mechanical checks that it is right; the check holds its values to their vocabularies and no
 further.
 
-1853 of the 3156 assessed units declare `Origin=AI`. Reading a declaration is the only thing
+1855 of the 3158 assessed units declare `Origin=AI`. Reading a declaration is the only thing
 that makes it read.

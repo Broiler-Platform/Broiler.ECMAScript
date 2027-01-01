@@ -5,7 +5,7 @@
 // --------------------
 // Relevant units:   8
 // Annotated:        8/8
-// Exempt:           51
+// Exempt:           53
 // Human-reviewed:   0/8
 // IP risk:          Low
 // Security risk:    Low
@@ -320,6 +320,15 @@ public sealed class Scope
         Node = node;
         Declarations = declarations;
     }
+
+    /// <summary>
+    /// The semantic model the scope is one of, by the object its walk made to stand for it; null for a scope of no model.
+    /// The declarations walk sets it and <see cref="ModelParent"/> once, where it adds the scope.
+    /// </summary>
+    internal object? ModelIdentity { get; set; }
+
+    /// <summary>The scope around it in the semantic model, which <see cref="SemanticModel.ParentOf"/> answers.</summary>
+    internal Scope? ModelParent { get; set; }
 
     /// <summary>Its kind.</summary>
     public ScopeKind Kind { get; }

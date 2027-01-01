@@ -355,17 +355,17 @@ internal sealed partial class Parser
     }
 
     /// <summary>A Block (clause 14.2).</summary>
-    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s14 s16.1 statements grammar; IP=Low; Security=Medium; Resources=2; Fingerprint=B90444
+    // Hairs-AI:           Origin=AI; Spec=ECMA-262 s14 s16.1 statements grammar; IP=Low; Security=Medium; Resources=2; Fingerprint=E52229
     // Hairs-Human:        PENDING
     private BlockStatement ParseBlock()
     {
         var open = Expect(TokenKind.LeftBrace, LexicalGoal.RegExp);
-        var body = new List<Statement>();
+        List<Statement>? body = null;
         while (Ex.Kind != TokenKind.RightBrace)
         {
             if (cur.Kind == TokenKind.EndOfInput)
                 throw Missing(cur, "}");
-            body.Add(ParseStatementListItem());
+            (body ??= new()).Add(ParseStatementListItem());
         }
 
         Advance();

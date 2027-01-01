@@ -22,7 +22,10 @@ None.
 
 ### Changed
 
-None.
+- Building the semantic model takes less time and memory for sources with many statements and blocks: a node's scope and a
+  scope's parent are kept with the node and the scope, not in dictionaries; a statement list is walked one statement at a time;
+  and entries already in source order are not sorted. About 3.5 times as fast for a script of two million empty blocks. Every
+  answer of the model stays the same.
 
 ### Observable changes
 
