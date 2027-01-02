@@ -47,7 +47,9 @@ from generate_number_vectors import js_string_literal, splitmix64, string_value 
 # widens the schema's provenance, nor revision 25, which classifies its differences, nor revision 26, which retires
 # them. Revision 50 is the Intl area's. Revision 51 adds the strings web pages write (WEB_TEXT_REVISION) and gives Broiler.VM's expectation of every
 # string outside the format, and `out`, the reading of the shared library's web dialect, which that engine moves to.
-CORPUS_REVISION = 51
+# Revision 52 gives Broiler.JS's expectation of three of those strings that dialect's reading, which that engine now reads
+# by before its own grammar.
+CORPUS_REVISION = 52
 FIRST_REVISION = 14
 OUTSIDE_FORMAT_REVISION = 16
 WEB_TEXT_REVISION = 51
@@ -636,7 +638,9 @@ def outside_format_strings() -> list[tuple[str, str, float, float]]:
     the zone. NaN is an invalid date. Revision 17: Broiler.JS's reading is the one its cut-over, milestone SJL-6.5,
     commits it to, which reads the strict dialect, then its own grammar, then Broiler.VM's dialect; it changes for
     the two strings its own grammar refuses, which Broiler.VM's dialect reads. Revision 51: Broiler.VM's reading, and
-    `out`, is the web dialect's."""
+    `out`, is the web dialect's. Revision 52: Broiler.JS reads by the web dialect before its own grammar too, and keeps
+    its readings here: the year of a date before 100 with a clock, a fraction of no digits, and the unpadded signed
+    year, the one shape it still gives Broiler.VM's dialect."""
     nan = math.nan
     either = utc(1, 0, 1, 5, 30)  # 0001-01-01T00:00 at the offset -05:30
     year_zero = utc(0)
@@ -668,8 +672,7 @@ def outside_format_strings() -> list[tuple[str, str, float, float]]:
 def outside_format(corpus: Corpus) -> None:
     note = ("outside the format, so implementation-defined; out is the web dialect's answer (EcmaDateParser, "
             "DateParseDialect.Web), and Broiler.VM's since it reads by that one (correction JSC-367). Broiler.JS's expectation "
-            "is its reading since its cut-over, milestone SJL-6.5, which reads the strict dialect, then its own grammar, "
-            "then Broiler.VM's dialect, as JSD-0072 orders them. "
+            "is its own where it keeps one (decision SJL-D-17), and the web dialect's otherwise, by which it reads since 2027-01-02. "
             "The kind is one bundle sjl-6-001's reference-arm comparison classified (b): ")
     for text, kind, js_reading, vm_reading in outside_format_strings():
         corpus.add("dialect", "outside-format", {
@@ -705,14 +708,15 @@ def web_texts() -> tuple[list[tuple[str, str, float, float | None]], list[tuple[
     where its own differs, Broiler.JS's. The first list holds strings every reading of which names its zone or is no
     date, by their time values; the second the others, by their local fields, which are the same in every zone. Each
     reading is computed here from the dialect's description. No string is here that Broiler.JS's grammar reads by its
-    host's culture (decision SJL-D-17), such as "1/2/2020, 1:30:00 PM", or by the day it is, such as "12:00:00Z"."""
+    host's culture (decision SJL-D-17), such as "1/2/2020, 1:30:00 PM", or by the day it is, such as "12:00:00Z".
+    Revision 52: Broiler.JS reads by the web dialect before its own grammar, so it differs on one string alone, which
+    that dialect refuses."""
     nan = math.nan
     timed = [
         ("Fri, 01 Jan 2027 12:00:00 -0500", "mail's date", utc(2027, 0, 1, 17), None),
         ("Fri, 01 Jan 2027 12:00:00 +01:00", "an offset with its colon after a clock", utc(2027, 0, 1, 11), None),
         ("Fri, 01 Jan 2027 12:00:00Z", "a Z joined to the clock", utc(2027, 0, 1, 12), None),
-        ("Fri, 01 Jan 2027 12:00:00 GMT +0100", "a blank between GMT and its offset", utc(2027, 0, 1, 11),
-         utc(2027, 0, 1, 12)),
+        ("Fri, 01 Jan 2027 12:00:00 GMT +0100", "a blank between GMT and its offset", utc(2027, 0, 1, 11), None),
         ("2020-01-02 10:20:30Z", "a space for the T, with a Z", utc(2020, 0, 2, 10, 20, 30), None),
         ("2020-01-02 10:20:30 +01:00", "a space for the T and one before the offset", utc(2020, 0, 2, 9, 20, 30), None),
         ("2020-01-02T10:20:30+0100", "an offset without its colon", utc(2020, 0, 2, 9, 20, 30), None),
@@ -731,9 +735,8 @@ def web_texts() -> tuple[list[tuple[str, str, float, float | None]], list[tuple[
         ("January 2020", "a month and a year", "2020,0,1,0,0", None),
         ("5 Jan 49", "a year of two digits, this century's", "2049,0,5,0,0", None),
         ("5 Jan 50", "a year of two digits, the last century's", "1950,0,5,0,0", None),
-        ("Jan 1 2027 12:00:00 CET", "a zone's name more than one zone has", "NaN,NaN,NaN,NaN,NaN", "2027,0,1,12,0"),
-        ("Jan 1 2027 12:00:00 tomorrow", "a word that means nothing after a number", "NaN,NaN,NaN,NaN,NaN",
-         "2027,0,1,12,0"),
+        ("Jan 1 2027 12:00:00 CET", "a zone's name more than one zone has", "NaN,NaN,NaN,NaN,NaN", None),
+        ("Jan 1 2027 12:00:00 tomorrow", "a word that means nothing after a number", "NaN,NaN,NaN,NaN,NaN", None),
     ]
     return timed, local
 
@@ -741,7 +744,7 @@ def web_texts() -> tuple[list[tuple[str, str, float, float | None]], list[tuple[
 def web_text(corpus: Corpus) -> None:
     note = ("outside the format, so implementation-defined; out is the web dialect's answer (EcmaDateParser, "
             "DateParseDialect.Web), which is V8's, and Broiler.VM's since it reads by that one (correction JSC-367). Broiler.JS's "
-            "is its own grammar's, or, for what that refuses, Broiler.VM's dialect's (decision SJL-D-17): ")
+            "is that one too since 2027-01-02, or, for what it refuses, its own grammar's (decision SJL-D-17): ")
     timed, local = web_texts()
     for text, kind, reading, js_reading in timed:
         corpus.add("dialect", "web-text", {

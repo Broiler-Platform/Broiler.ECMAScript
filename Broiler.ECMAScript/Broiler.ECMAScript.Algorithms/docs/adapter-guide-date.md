@@ -44,9 +44,10 @@ among it), and charging beyond the parser's.
 passes, and the reading of strings beyond the format is the `DateParseDialect` it passes. Broiler.VM
 passes a `FixedOffsetLocalTimeProvider` at zero named "Coordinated Universal Time" and
 `DateParseDialect.Web`; Broiler.JS passes its provider over the host's `TimeZoneInfo` and calls
-the strict dialect, its own culture-dependent reading, then `DateParseDialect.BroilerVM`, in that order.
+the strict dialect, `DateParseDialect.Web`, then its own culture-dependent reading, in that order.
 *(Revised 2027-01-01, when the web's dialect was added. Broiler.VM passed `DateParseDialect.BroilerVM`, hence the name, and
-its provider is the zone its composition states, by its JSD-0094.)*
+its provider is the zone its composition states, by its JSD-0094. Revised 2027-01-02: Broiler.JS called its own reading
+after the strict dialect and `DateParseDialect.BroilerVM` last, which passes over a zone it does not know.)*
 
 ---
 
@@ -261,7 +262,8 @@ public static EcmaParsedDate Parse(ReadOnlySpan<char> text, DateParseDialect dia
   without a zone. **The one difference is P9**
   (correction of this family): a minus sign and digits are a year, when no year has been read yet, so
   that the engine's own renderings of negative years read back. Broiler.VM read by it until 2027-01-01;
-  Broiler.JS calls it for what its own grammar refuses.
+  Broiler.JS called it for what its own grammar refuses until 2027-01-02, and calls it for one shape since: `toString`'s with
+  a negative year of fewer than four digits.
 - **`Web`** *(added 2027-01-01)*: what web pages rely on, as V8 reads it. ECMA-262 leaves every text outside the format to the
   implementation, and pages are written against what browsers answer. A text may open with a date, `YYYY[-MM[-DD]]` or a
   sign and a year of six digits, and then:
@@ -306,7 +308,7 @@ public static EcmaParsedDate Parse(ReadOnlySpan<char> text, DateParseDialect dia
 
 | Parameter | Broiler.JS passes | Broiler.VM passes | Why they differ |
 |---|---|---|---|
-| `dialect` | `Strict`, then its own culture-dependent reading (SJL-D-17), then `BroilerVM` | `Web`, and until 2027-01-01 `BroilerVM` | each engine's order of grammars is its own (JSD-0072, decision 3) |
+| `dialect` | `Strict`, then `Web`, then its own culture-dependent reading (SJL-D-17); its numeric slash dates and a date of a year before 100 with a clock are its own before `Web` | `Web`, and until 2027-01-01 `BroilerVM` | each engine's order of grammars is its own (JSD-0072, decision 3) |
 | `charge` | `null` | its meter | Broiler.JS has no budget |
 
 ## `EcmaDateFormatter` — ECMA-262 §21.4.4.41, §21.4.4.43, §21.4.4.36
