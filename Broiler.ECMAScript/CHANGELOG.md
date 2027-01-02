@@ -18,6 +18,26 @@ Not yet packed under a version of its own: the stream's next version is set when
 
 ### Added
 
+None.
+
+### Changed
+
+None.
+
+### Observable changes
+
+None.
+
+### Data
+
+None.
+
+## 0.1.0-preview.19 — published to nuget.org
+
+Published on 2027-01-01 by `Publish shared libraries`, run 53215442466, from `5f8b7a68`, tagged `ecmascript-v0.1.0-preview.19`.
+
+### Added
+
 - `DateParseDialect.Web`, a third dialect of `EcmaDateParser.Parse`: the strings web pages rely on, read as the browsers
   built on V8 read them. Slash dates and dates without their zeros, months by name, a clock with `AM` or `PM`, an offset or a zone
   name of RFC 5322 after it; and no date where a word or a sign after a number means nothing. An engine's own renderings read back
